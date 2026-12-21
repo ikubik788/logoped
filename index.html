@@ -507,12 +507,14 @@ body.previewing .cpage{box-shadow:0 4px 18px rgba(47,42,63,.18);outline:1px soli
 .wmrow{display:flex;gap:9px;align-items:flex-start;font-size:15px;cursor:pointer;line-height:1.35}
 .wmbtns{display:flex;gap:10px;justify-content:flex-end;margin-top:16px}
 
-.cflow{width:718px}
-body.printsel .cflow{page-break-after:always;break-after:page}
-body.printsel .cflow:last-child{page-break-after:auto;break-after:auto}
-body.previewing .pvstage.flow .cflow{background:#fff;box-shadow:0 4px 18px rgba(47,42,63,.18);
- outline:1px solid #d9d2c6;margin:0 0 18px;
- background-image:repeating-linear-gradient(to bottom, transparent 0 1046px, #f0c9d6 1046px 1048px)}
+
+/* две колонки «книгой»: ничего не разрывается посередине */
+.pcol{column-fill:balance}
+.pcol .crow,.pcol .ex,.pcol .task,.pcol .dcard,.pcol .ccard,.pcol .icard,.pcol .wkd,
+.pcol .pair,.pcol .sh,.pcol .clk,.pcol .colex,.pcol tr,.pcol .period,.pcol .mat,
+.pcol .bigrow,.pcol h2,.pcol h3{break-inside:avoid;page-break-inside:avoid}
+.pcol h2,.pcol h3{break-after:avoid;page-break-after:avoid}
+.pcol table{break-inside:auto}
 
 /* ---------- предпросмотр печати ---------- */
 .pvstage{display:none}
@@ -2617,29 +2619,55 @@ li{margin:0 0 7px}
         return c;
       }
 
-      /* «1 на лист» — лист печатается как есть, без масштаба: ничего не теряется */
-      function buildFlow(ids){
-        var sel=[];
-        for(var i=0;i<ids.length;i++){var el=document.getElementById(ids[i]); if(el) sel.push(el);}
-        if(!sel.length) return null;
-        var stage=document.createElement('div');
-        stage.className='pvstage flow';
-        document.querySelector('.wrap').appendChild(stage);
-        var orig=[];
-        for(var i=0;i<sel.length;i++){
-          var el=sel[i];
-          orig.push({el:el, parent:el.parentNode, next:el.nextSibling});
-          var wrapd=document.createElement('div');
-          wrapd.className='cflow';
-          stage.appendChild(wrapd);
-          wrapd.appendChild(el);
-          el.className+=' sel';
+      /* ---- единая раскладка: 1, 2 или 4 листа на страницу A4 ---- */
+      /* блок = всё содержимое листа, строки прописей в компактном виде */
+      function blockOf(p){
+        var c=p.cloneNode(true);
+        c.removeAttribute('id');
+        var withId=c.querySelectorAll('[id]');
+        for(var i=0;i<withId.length;i++) withId[i].removeAttribute('id');
+        var junk=c.querySelectorAll('.printbtn,.regen,.tipbox,.bubble,.pager');
+        for(var i=0;i<junk.length;i++) junk[i].parentNode.removeChild(junk[i]);
+        var rows=c.querySelectorAll('svg.wr');
+        for(var i=0;i<rows.length;i++) rows[i].parentNode.replaceChild(compactRow(rows[i]), rows[i]);
+        c.className='pcol';
+        c.style.cssText='';
+        return c;
+      }
+
+      /* вписывает блок в ячейку: одна колонка → две колонки «книгой» → масштаб */
+      function fitBlock(col, cellW, cellH){
+        col.style.width=cellW+'px';
+        col.style.columnCount=''; col.style.transform=''; col.style.webkitTransform='';
+        var rws=col.querySelectorAll('.crow');
+        var setGap=function(g){ for(var q=0;q<rws.length;q++){ rws[q].style.marginBottom=g+'px'; } };
+        setGap(3);
+
+        var h=col.offsetHeight, used='одна колонка';
+        if(h>cellH){                       /* не влезло — раскладываем в две колонки, как в книге */
+          col.style.columnCount='2';
+          col.style.columnGap='16px';
+          h=col.offsetHeight; used='две колонки';
         }
-        return {stage:stage, sheets:[], orig:orig, land:false, PW:718, PH:1047, size:1, compact:false, ids:ids};
+        if(h>cellH){                       /* всё ещё высоко — уменьшаем */
+          var k=(cellH-4)/h;
+          if(k<0.5) return {ok:false, k:k, used:used};
+          col.style.transformOrigin='top center';
+          col.style.transform='scale('+k+')';
+          col.style.webkitTransform='scale('+k+')';
+          return {ok:true, k:k, used:used+' с уменьшением'};
+        }
+        if(rws.length && h<cellH-10){      /* есть запас — равномерно раздвигаем строки */
+          var gap=Math.min(18, Math.max(3, Math.floor((cellH-h)/rws.length)+3));
+          setGap(gap);
+          var guard=0;
+          while(col.offsetHeight>cellH && gap>3 && guard++<30){ gap--; setGap(gap); }
+          if(col.offsetHeight>cellH) setGap(3);
+        }
+        return {ok:true, k:1, used:used};
       }
 
       function buildJob(ids,size){
-        if(size===1) return buildFlow(ids);
         var land=(size!==1);
         var PW=land?1047:718, PH=land?718:1047;
         var cols=(size===1?1:2), rows=(size===4?2:1);
@@ -2653,20 +2681,7 @@ li{margin:0 0 7px}
         stage.style.cssText='display:block;position:absolute;left:-10000px;top:0';
         document.querySelector('.wrap').appendChild(stage);
 
-        var orig=[], sheets=[], per=cols*rows, sheet=null;
-
-        /* для 2 и 4 на лист листы с прописями собираем заново — строками, без пустот */
-        var useCols = (size!==1);
-
-        body.className+=' measure';
-        var hs=[];
-        for(var i=0;i<sel.length;i++){
-          sel[i].style.width='718px';
-          hs.push(sel[i].offsetHeight||1400);
-          sel[i].style.width='';
-        }
-        body.className=body.className.replace(/\s*\bmeasure\b/g,'');
-
+        var sheets=[], per=cols*rows, sheet=null, bad=[];
         for(var i=0;i<sel.length;i++){
           if(i%per===0){
             sheet=document.createElement('div');
@@ -2674,43 +2689,21 @@ li{margin:0 0 7px}
             sheet.style.width=PW+'px'; sheet.style.height=PH+'px';
             stage.appendChild(sheet); sheets.push(sheet);
           }
-          var p=sel[i];
           var box=document.createElement('div');
           box.className='pbox';
           box.style.width=cellW+'px'; box.style.height=cellH+'px';
           sheet.appendChild(box);
-
-          var col = useCols ? columnOf(p) : null;
-          if(col){
-            box.appendChild(col);                   /* строки занимают колонку целиком */
-            var rws=col.querySelectorAll('.crow');
-            if(rws.length && col.offsetHeight<cellH){
-              var setGap=function(g){ for(var q=0;q<rws.length;q++){ rws[q].style.marginBottom=g+'px'; } };
-              var gap=Math.min(18, Math.max(2, Math.floor((cellH-col.offsetHeight)/rws.length)+2));
-              setGap(gap);
-              var guard=0;
-              while(col.offsetHeight>cellH && gap>0 && guard++<30){ gap--; setGap(gap); }
-            }
-            var ch=col.offsetHeight;
-            if(ch>cellH-6){      /* вписываем целиком; ширину не трогаем — иначе высота растёт следом */
-              var kc=(cellH-6)/ch;
-              col.style.transformOrigin='top center';
-              col.style.transform='scale('+kc+')';
-              col.style.webkitTransform='scale('+kc+')';
-            }
-          } else {
-            orig.push({el:p, parent:p.parentNode, next:p.nextSibling});
-            p.className+=' sel';
-            box.appendChild(p);
-            var k=Math.min(cellW/718, cellH/(hs[i]||1400));   /* вписываем целиком, без обрезки */
-            p.style.width='718px';
-            p.style.transformOrigin='top left';
-            p.style.transform='scale('+k+')';
-            p.style.webkitTransform='scale('+k+')';
-          }
+          var col=blockOf(sel[i]);
+          box.appendChild(col);
+          var r=fitBlock(col, cellW, cellH);
+          if(!r.ok) bad.push(titles[sel[i].id]||sel[i].id);
         }
         stage.style.cssText='';
-        return {stage:stage, sheets:sheets, orig:orig, land:land, PW:PW, PH:PH, size:size, compact:false, ids:ids};
+        if(bad.length){
+          if(stage.parentNode) stage.parentNode.removeChild(stage);
+          return {failed:bad};
+        }
+        return {stage:stage, sheets:sheets, orig:[], land:land, PW:PW, PH:PH, size:size, compact:false, ids:ids};
       }
 
       /* компактный режим: только строки прописей, разложенные по листам A4 */
@@ -2770,6 +2763,12 @@ li{margin:0 0 7px}
       function startJob(ids,size){
         endJob();
         JOB = (size==='c') ? buildCompact(ids) : buildJob(ids,size);
+        if(JOB && JOB.failed){
+          var names=JOB.failed.slice(0,4).join(', ')+(JOB.failed.length>4?' и ещё '+(JOB.failed.length-4):'');
+          JOB=null;
+          alert('Не помещается в выбранный формат: '+names+'.\n\nНапечатайте эти листы в режиме «1 на лист» — там содержимое раскладывается в две колонки и влезает целиком.');
+          return false;
+        }
         if(!JOB){
           alert(size==='c' ? 'В выбранных листах нет строк для прописей. Отметьте листы букв или цифр.'
                            : 'Отметьте хотя бы один лист');
