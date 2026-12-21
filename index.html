@@ -2972,8 +2972,8 @@ li{margin:0 0 7px}
         w.className=on?'pdfwait on':'pdfwait';
       }
       function pdfName(ids){
-        var base=(ids.length===1 ? (titles[ids[0]]||'Лист') : 'Методичка · '+ids.length+' листов');
-        return base.replace(/[^0-9A-Za-zА-Яа-яЁё ._-]/g,'').trim()+'.pdf';
+        var base=(ids.length===1 ? (titles[ids[0]]||'Лист') : 'Методичка — '+ids.length+' листов');
+        return base.replace(/[^0-9A-Za-zА-Яа-яЁё ._-]/g,' ').replace(/\s+/g,' ').trim()+'.pdf';
       }
 
       window.__makePdf=function(ids,size){
