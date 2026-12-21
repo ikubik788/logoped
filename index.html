@@ -2655,6 +2655,8 @@ li{margin:0 0 7px}
       /* вписывает блок в ячейку: одна колонка, две колонки «книгой» или масштаб —
          выбирается тот вариант, в котором содержимое на бумаге получается крупнее */
       function fitBlock(col, cellW, cellH, minK, colsFirst){
+        var baseCls = (cellW<660) ? 'pcol narrow' : 'pcol';   /* в половинке листа сетки тоже сжимаем */
+        col.className=baseCls;
         col.style.width=cellW+'px';
         col.style.columnCount=''; col.style.transform=''; col.style.webkitTransform='';
         var rws=col.querySelectorAll('.crow');
@@ -2679,11 +2681,15 @@ li{margin:0 0 7px}
 
         var k1=Math.min(1,(cellH-4)/h1), k2=Math.min(1,(cellH-4)/h2);
         var w1=cellW*k1, w2=(cellW-16)/2*k2;   /* ширина рабочей строки на бумаге */
-        var useCols = colsFirst ? (h2<=cellH || w2>=w1) : (w2>w1);
+        /* в полном листе колонки в приоритете; в половинке и четвертинке важнее,
+           чтобы шрифт не стал микроскопическим */
+        var colW=(cellW-16)/2;
+        var useCols = colsFirst ? (h2<=cellH || w2>=w1)
+                                : ((k1<0.45 && k2>=k1*1.3 && colW>=140) || w2>w1*1.25);
 
         var k;
         if(useCols){ k=k2; }
-        else { col.className='pcol'; col.style.columnCount=''; col.style.columnGap=''; k=k1; }
+        else { col.className=baseCls; col.style.columnCount=''; col.style.columnGap=''; k=k1; }
         if(k<minK) return {ok:false, k:k, used:useCols?'две колонки':'одна колонка'};
         if(k<1){
           col.style.transformOrigin='top center';
