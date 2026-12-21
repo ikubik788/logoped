@@ -2621,7 +2621,7 @@ li{margin:0 0 7px}
           var x=parseFloat(tx[i].getAttribute('x')||0);
           var fs=parseFloat(tx[i].getAttribute('font-size')||16);
           var tl=parseFloat(tx[i].getAttribute('textLength')||0);
-          var w=tl||((tx[i].textContent||'').length*fs*0.66);
+          var w=tl||((tx[i].textContent||'').length*fs*0.85);
           if(x+w+14>W) W=Math.ceil(x+w+14);
         }
         var box=document.createElement('div');
