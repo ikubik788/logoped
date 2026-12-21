@@ -2701,8 +2701,12 @@ li{margin:0 0 7px}
         var useCols = colsFirst ? (k1<0.75 && (h2<=cellH || w2>=w1))
                                 : ((k1<0.45 && k2>=k1*1.3 && colW>=140) || w2>w1*1.25);
 
+        /* если выбранный вариант пришлось бы мельчить слишком сильно — берём запасной */
+        if(useCols && k2<minK && k1>=minK) useCols=false;
+        if(!useCols && k1<minK && k2>=minK) useCols=true;
+
         var k;
-        if(useCols){ k=k2; }
+        if(useCols){ col.className='pcol narrow'; col.style.columnCount='2'; col.style.columnGap='16px'; k=k2; }
         else { col.className=baseCls; col.style.columnCount=''; col.style.columnGap=''; k=k1; }
         if(k<minK) return {ok:false, k:k, used:useCols?'две колонки':'одна колонка'};
         if(k<1){
