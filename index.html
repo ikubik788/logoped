@@ -2783,11 +2783,15 @@ li{margin:0 0 7px}
         if(!startJob(ids,size)) return;
         body.className+= JOB.compact ? ' printsel compactmode' : ' printsel';
         var fired=false;
+        var finish=function(){ if(fired) return; fired=true; endJob(); };
         if('onafterprint' in window){
-          var after=function(){ window.removeEventListener('afterprint',after); if(!fired){fired=true; endJob();} };
+          var after=function(){ window.removeEventListener('afterprint',after); finish(); };
           window.addEventListener('afterprint',after);
-        } else { setTimeout(function(){ if(!fired){fired=true; endJob();} },4000); }
+        }
         window.print();
+        /* окно печати блокирует страницу, поэтому сюда попадаем после его закрытия;
+           подстраховка на случай, если afterprint не придёт */
+        setTimeout(finish, 400);
       };
 
       /* ---------- предпросмотр ---------- */
