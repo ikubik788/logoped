@@ -486,11 +486,11 @@ body.previewing .bubble,body.previewing .pager{display:none !important}
 .cwords{font-size:12px;margin:6px 0 0;color:#2f2a3f}
 
 /* водяной штамп владельца */
-.psheet,.cpage{position:relative}
-body.wm .psheet:after,body.wm .cpage:after{content:"ШЕРМАТОВА ЮЛДУЗ\A +998 90 981-84-48";white-space:pre;
+.psheet,.cpage,.pflow{position:relative}
+body.wm .psheet:after,body.wm .cpage:after,body.wm .pflow:after{content:"ШЕРМАТОВА ЮЛДУЗ\A +998 90 981-84-48";white-space:pre;
  position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;
  font-size:46px;line-height:1.5;letter-spacing:6px;color:#2f2a3f;opacity:.22;
- pointer-events:none;font-weight:700}
+ pointer-events:none;font-weight:700;z-index:5}
 .cpage{background:#fff;overflow:hidden;page-break-after:always;break-after:page}
 .cpage:last-child{page-break-after:auto;break-after:auto}
 body.previewing .cpage{box-shadow:0 4px 18px rgba(47,42,63,.18);outline:1px solid #d9d2c6;margin:0 0 18px}
@@ -2696,7 +2696,9 @@ li{margin:0 0 7px}
         /* в полном листе колонки в приоритете; в половинке и четвертинке важнее,
            чтобы шрифт не стал микроскопическим */
         var colW=(cellW-16)/2;
-        var useCols = colsFirst ? (h2<=cellH || w2>=w1)
+        /* на полном листе лист сначала пробуем оставить как есть, лишь слегка уменьшив:
+           в две колонки уходим, только если иначе пришлось бы сильно мельчить */
+        var useCols = colsFirst ? (k1<0.75 && (h2<=cellH || w2>=w1))
                                 : ((k1<0.45 && k2>=k1*1.3 && colW>=140) || w2>w1*1.25);
 
         var k;
