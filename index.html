@@ -537,6 +537,7 @@ svg.neigh{width:100%;max-width:330px;display:block;margin:0 0 14px}
 .pagedcol{counter-reset:blk}
 .pagedcol>h2{column-span:all}
 .pagedcol>.lead{column-span:all}
+.pagedcol .mat,.pagedcol table,.pagedcol .chant{break-inside:auto;page-break-inside:auto}
 
 /* тексты для взрослых печатаются компактнее — их читают родители, а не дети */
 .pcol.dense{font-size:13.5px;line-height:1.45}
@@ -2910,9 +2911,11 @@ li{margin:0 0 7px}
               cur.removeChild(k);
               newPage();
               cur.appendChild(k);
-              if(overflows()){                /* один кусок крупнее листа — ужимаем его */
-                var kk=k;
-                if(kk.style){ kk.style.transformOrigin='top left'; kk.style.transform='scale(0.82)'; }
+              if(overflows() && k.style){     /* один кусок крупнее листа — разрешаем ему переноситься */
+                k.style.breakInside='auto';
+                k.style.pageBreakInside='auto';
+                var inner=k.querySelectorAll('*');
+                for(var z=0;z<inner.length;z++){ if(inner[z].style){ inner[z].style.breakInside='auto'; } }
               }
             }
           }
