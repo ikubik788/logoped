@@ -2757,9 +2757,9 @@ li{margin:0 0 7px}
         if(useCols && k2<minK && k1>=minK) useCols=false;
         if(!useCols && k1<minK && k2>=minK) useCols=true;
 
-        var k;
-        if(useCols){ col.className='pcol narrow'; col.style.columnCount='2'; col.style.columnGap='16px'; k=k2; }
-        else { col.className=baseCls; col.style.columnCount=''; col.style.columnGap=''; k=k1; }
+        var k, used;
+        if(useCols){ col.className='pcol narrow'+rowSize(); col.style.columnCount='2'; col.style.columnGap='16px'; k=k2; used='две колонки'; }
+        else { col.className=baseCls; col.style.columnCount=''; col.style.columnGap=''; k=k1; used='одна колонка'; }
         if(k<minK) return {ok:false, k:k, used:useCols?'две колонки':'одна колонка'};
         if(k<1){
           col.style.transformOrigin='top center';
