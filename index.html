@@ -532,6 +532,12 @@ svg.neigh{width:100%;max-width:330px;display:block;margin:0 0 14px}
 .poem{background:#fff;border-left:4px solid var(--pink,#e2648f);border-radius:0 10px 10px 0;
  padding:10px 14px;margin:0 0 14px;font-size:15.5px;line-height:1.7;color:#2f2a3f;font-style:italic}
 
+/* листы, разложенные потоком в две колонки */
+.psheet.paged{background:#fff;overflow:hidden}
+.pagedcol{counter-reset:blk}
+.pagedcol>h2{column-span:all}
+.pagedcol>.lead{column-span:all}
+
 /* тексты для взрослых печатаются компактнее — их читают родители, а не дети */
 .pcol.dense{font-size:13.5px;line-height:1.45}
 .pcol.dense h2{font-size:19px;margin:0 0 6px}
@@ -2874,6 +2880,46 @@ li{margin:0 0 7px}
         return {ok:true, k:k, used:(useCols?'две колонки':'одна колонка')+(k<1?' с уменьшением':'')};
       }
 
+
+      /* большой раздел раскладывается на несколько полных листов A4 в две колонки,
+         вместо того чтобы ужиматься до нечитаемого масштаба */
+      function buildPaged(stage, src, PW, PH){
+        var block=blockOf(src);
+        var dense=block.getAttribute('data-dense')?' dense':'';
+        var kids=[].slice.call(block.childNodes);
+        var pages=[], cur=null;
+        function newPage(){
+          var p=document.createElement('div');
+          p.className='psheet paged';
+          p.style.width=PW+'px'; p.style.height=PH+'px';
+          var inner=document.createElement('div');
+          inner.className='pcol pagedcol'+rowSize()+dense;
+          inner.style.cssText='width:'+PW+'px;height:'+PH+'px;column-count:2;column-gap:18px;'
+                             +'column-fill:auto;overflow:hidden';
+          p.appendChild(inner);
+          stage.appendChild(p); pages.push(p); cur=inner;
+        }
+        function overflows(){ return cur.scrollWidth > cur.clientWidth+2; }
+        newPage();
+        for(var i=0;i<kids.length;i++){
+          var k=kids[i];
+          if(k.nodeType===3 && !String(k.textContent).trim()) continue;
+          cur.appendChild(k);
+          if(overflows()){
+            if(cur.childNodes.length>1){      /* не влез — переносим на новый лист */
+              cur.removeChild(k);
+              newPage();
+              cur.appendChild(k);
+              if(overflows()){                /* один кусок крупнее листа — ужимаем его */
+                var kk=k;
+                if(kk.style){ kk.style.transformOrigin='top left'; kk.style.transform='scale(0.82)'; }
+              }
+            }
+          }
+        }
+        return pages;
+      }
+
       function buildJob(ids,size){
         var land=(size!==1);
         var PW=land?1047:718, PH=land?718:1047;
@@ -2913,7 +2959,12 @@ li{margin:0 0 7px}
           window.__blkAll=false;
           box.appendChild(col);
           var r=fitBlock(col, cellW, cellH, minK, colsFirst);
-          if(!r.ok){
+          var tooSmall = (size===1) && (r.ok===false || r.k<0.6 || sel[i].getAttribute('data-dense'));
+          if(tooSmall){
+            sheet.parentNode.removeChild(sheet); sheets.pop(); sheet=null;
+            var pp=buildPaged(stage, sel[i], PW, PH);
+            for(var q=0;q<pp.length;q++) sheets.push(pp[q]);
+          } else if(!r.ok){
             if(size===1){
               /* очень длинный раздел — печатаем его целиком, потоком на несколько листов A4 */
               sheet.parentNode.removeChild(sheet);
