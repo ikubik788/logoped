@@ -2635,37 +2635,44 @@ li{margin:0 0 7px}
         return c;
       }
 
-      /* вписывает блок в ячейку: одна колонка → две колонки «книгой» → масштаб */
-      function fitBlock(col, cellW, cellH){
+      /* вписывает блок в ячейку: одна колонка, две колонки «книгой» или масштаб —
+         выбирается тот вариант, в котором содержимое на бумаге получается крупнее */
+      function fitBlock(col, cellW, cellH, minK, colsFirst){
         col.style.width=cellW+'px';
         col.style.columnCount=''; col.style.transform=''; col.style.webkitTransform='';
         var rws=col.querySelectorAll('.crow');
         var setGap=function(g){ for(var q=0;q<rws.length;q++){ rws[q].style.marginBottom=g+'px'; } };
         setGap(3);
 
-        var h=col.offsetHeight, used='одна колонка';
-        var allowCols = (cellW>=660);      /* в узкой ячейке колонка стала бы слишком тесной для письма */
-        if(h>cellH && allowCols){          /* не влезло — раскладываем в две колонки, как в книге */
-          col.style.columnCount='2';
-          col.style.columnGap='16px';
-          h=col.offsetHeight; used='две колонки';
+        var h1=col.offsetHeight;
+        if(h1<=cellH){                      /* влезает как есть — распределим свободное место */
+          if(rws.length && h1<cellH-10){
+            var gap=Math.min(18, Math.max(3, Math.floor((cellH-h1)/rws.length)+3));
+            setGap(gap);
+            var guard=0;
+            while(col.offsetHeight>cellH && gap>3 && guard++<30){ gap--; setGap(gap); }
+            if(col.offsetHeight>cellH) setGap(3);
+          }
+          return {ok:true, k:1, used:'одна колонка'};
         }
-        if(h>cellH){                       /* всё ещё высоко — уменьшаем */
-          var k=(cellH-4)/h;
-          if(k<0.5) return {ok:false, k:k, used:used};
+
+        col.style.columnCount='2'; col.style.columnGap='16px';
+        var h2=col.offsetHeight;
+
+        var k1=Math.min(1,(cellH-4)/h1), k2=Math.min(1,(cellH-4)/h2);
+        var w1=cellW*k1, w2=(cellW-16)/2*k2;   /* ширина рабочей строки на бумаге */
+        var useCols = colsFirst ? (h2<=cellH || w2>=w1) : (w2>w1);
+
+        var k;
+        if(useCols){ k=k2; }
+        else { col.style.columnCount=''; col.style.columnGap=''; k=k1; }
+        if(k<minK) return {ok:false, k:k, used:useCols?'две колонки':'одна колонка'};
+        if(k<1){
           col.style.transformOrigin='top center';
           col.style.transform='scale('+k+')';
           col.style.webkitTransform='scale('+k+')';
-          return {ok:true, k:k, used:used+' с уменьшением'};
         }
-        if(rws.length && h<cellH-10){      /* есть запас — равномерно раздвигаем строки */
-          var gap=Math.min(18, Math.max(3, Math.floor((cellH-h)/rws.length)+3));
-          setGap(gap);
-          var guard=0;
-          while(col.offsetHeight>cellH && gap>3 && guard++<30){ gap--; setGap(gap); }
-          if(col.offsetHeight>cellH) setGap(3);
-        }
-        return {ok:true, k:1, used:used};
+        return {ok:true, k:k, used:(useCols?'две колонки':'одна колонка')+(k<1?' с уменьшением':'')};
       }
 
       function buildJob(ids,size){
@@ -2673,6 +2680,7 @@ li{margin:0 0 7px}
         var PW=land?1047:718, PH=land?718:1047;
         var cols=(size===1?1:2), rows=(size===4?2:1);
         var cellW=Math.floor(PW/cols), cellH=Math.floor(PH/rows);
+        var minK=(size===4?0.3:0.5), colsFirst=(cellW>=660);
         var sel=[];
         for(var i=0;i<ids.length;i++){var el=document.getElementById(ids[i]); if(el) sel.push(el);}
         if(!sel.length) return null;
@@ -2696,7 +2704,7 @@ li{margin:0 0 7px}
           sheet.appendChild(box);
           var col=blockOf(sel[i]);
           box.appendChild(col);
-          var r=fitBlock(col, cellW, cellH);
+          var r=fitBlock(col, cellW, cellH, minK, colsFirst);
           if(!r.ok) bad.push(titles[sel[i].id]||sel[i].id);
         }
         stage.style.cssText='';
