@@ -2613,9 +2613,20 @@ li{margin:0 0 7px}
         var bg=c.querySelector('rect'); if(bg) bg.parentNode.removeChild(bg);
         var lb=c.querySelectorAll('text[font-size="12"]');
         for(var i=0;i<lb.length;i++) lb[i].parentNode.removeChild(lb[i]);
+        /* ширина строки — по самому правому слову, чтобы ничего не обрезалось */
+        var vb=(src.getAttribute('viewBox')||'0 0 600 118').split(/\s+/);
+        var W=parseFloat(vb[2])||600;
+        var tx=c.querySelectorAll('text');
+        for(var i=0;i<tx.length;i++){
+          var x=parseFloat(tx[i].getAttribute('x')||0);
+          var fs=parseFloat(tx[i].getAttribute('font-size')||16);
+          var tl=parseFloat(tx[i].getAttribute('textLength')||0);
+          var w=tl||((tx[i].textContent||'').length*fs*0.66);
+          if(x+w+14>W) W=Math.ceil(x+w+14);
+        }
         var box=document.createElement('div');
         box.className='crow';
-        box.innerHTML='<svg viewBox="0 0 600 70" xmlns="http://www.w3.org/2000/svg">'
+        box.innerHTML='<svg viewBox="0 0 '+W+' 70" xmlns="http://www.w3.org/2000/svg">'
                      +'<g transform="translate(0,-25)">'+c.innerHTML+'</g></svg>';
         return box;
       }
