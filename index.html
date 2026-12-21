@@ -2696,15 +2696,18 @@ li{margin:0 0 7px}
       /* вписывает блок в ячейку: одна колонка, две колонки «книгой» или масштаб —
          выбирается тот вариант, в котором содержимое на бумаге получается крупнее */
       /* сколько места содержимое занимает по ширине (бывает, что картинка или таблица шире колонки) */
-      function widthNeed(col){
-        var base=col.getBoundingClientRect().left, max=0;
+      function widthNeed(col){ return sizeNeed(col).w; }
+      function sizeNeed(col){
+        var b=col.getBoundingClientRect(), mw=0, mh=0;
         var all=col.querySelectorAll('*');
         for(var i=0;i<all.length;i++){
           var e=all[i]; if(e.children.length) continue;
           var r=e.getBoundingClientRect();
-          if(r.width && r.right-base>max) max=r.right-base;
+          if(!r.width && !r.height) continue;
+          if(r.right-b.left>mw) mw=r.right-b.left;
+          if(r.bottom-b.top>mh) mh=r.bottom-b.top;
         }
-        return max;
+        return {w:mw, h:Math.max(mh, col.offsetHeight)};
       }
       function rowSize(){
         var r=document.querySelector('input[name=rowsz]:checked');
@@ -2720,26 +2723,26 @@ li{margin:0 0 7px}
         var setGap=function(g){ for(var q=0;q<rws.length;q++){ rws[q].style.marginBottom=g+'px'; } };
         setGap(3);
 
-        var h1=col.offsetHeight;
-        var needW=widthNeed(col);
-        var kw1=(needW>cellW)?(cellW-2)/needW:1;
+        var n1=sizeNeed(col);
+        var h1=n1.h;
+        var kw1=(n1.w>cellW)?(cellW-2)/n1.w:1;
         if(h1<=cellH && kw1>=1){            /* влезает как есть — распределим свободное место */
           if(rws.length && h1<cellH-10){
             var gap=Math.min(18, Math.max(3, Math.floor((cellH-h1)/rws.length)+3));
             setGap(gap);
             var guard=0;
-            while(col.offsetHeight>cellH && gap>3 && guard++<30){ gap--; setGap(gap); }
-            if(col.offsetHeight>cellH) setGap(3);
+            while(sizeNeed(col).h>cellH && gap>3 && guard++<30){ gap--; setGap(gap); }
+            if(sizeNeed(col).h>cellH) setGap(3);
           }
           return {ok:true, k:1, used:'одна колонка'};
         }
 
         col.className='pcol narrow'+rowSize();
         col.style.columnCount='2'; col.style.columnGap='16px';
-        var h2=col.offsetHeight;
+        var n2=sizeNeed(col);
+        var h2=n2.h;
 
-        var needW2=widthNeed(col);
-        var kw2=(needW2>cellW)?(cellW-2)/needW2:1;
+        var kw2=(n2.w>cellW)?(cellW-2)/n2.w:1;
         var k1=Math.min(1,(cellH-4)/h1,kw1), k2=Math.min(1,(cellH-4)/h2,kw2);
         var w1=cellW*k1, w2=(cellW-16)/2*k2;   /* ширина рабочей строки на бумаге */
         /* в полном листе колонки в приоритете; в половинке и четвертинке важнее,
@@ -2764,13 +2767,13 @@ li{margin:0 0 7px}
           col.style.webkitTransform='scale('+k+')';
         } else if(rws.length){
           /* лист влез без уменьшения — раздвинем строки, чтобы заполнить ячейку */
-          var hh=col.offsetHeight;
+          var hh=sizeNeed(col).h;
           if(hh<cellH-10){
             var g=Math.min(16, Math.max(3, Math.floor((cellH-hh)/rws.length)+3));
             setGap(g);
             var gd=0;
-            while(col.offsetHeight>cellH && g>3 && gd++<30){ g--; setGap(g); }
-            if(col.offsetHeight>cellH) setGap(3);
+            while(sizeNeed(col).h>cellH && g>3 && gd++<30){ g--; setGap(g); }
+            if(sizeNeed(col).h>cellH) setGap(3);
           }
         }
         return {ok:true, k:k, used:(useCols?'две колонки':'одна колонка')+(k<1?' с уменьшением':'')};
