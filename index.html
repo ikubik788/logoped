@@ -479,10 +479,16 @@ h2 .dot{box-shadow:0 2px 6px rgba(47,42,63,.07)}
 body.previewing .printbtn,body.previewing .regen,body.previewing .tipbox,
 body.previewing .bubble,body.previewing .pager{display:none !important}
 
+.pcol{width:100%;padding:8px 10px;box-sizing:border-box}
+.pcol .ctitle{margin:0 0 6px}
+.pcol .crow{margin:0 0 2px}
+.cwords{font-size:12px;margin:6px 0 0;color:#2f2a3f}
+
 /* ---------- предпросмотр печати ---------- */
 .pvstage{display:none}
 .pvstage.show{display:block;transform-origin:top left}
 body.previewing .wrap > *:not(.pvroot){display:none !important}
+body.previewing header{display:none !important}
 body.previewing .page{display:none !important}
 body.previewing .pvstage .page.sel{display:block !important}
 body.previewing{background:#efe9e0}
@@ -602,7 +608,7 @@ li{margin:0 0 7px}
       <circle cx="60" cy="18" r="4" fill="#4fb3a8"/>
     </svg>
     <div>
-      <h1>План логопедической работы</h1>
+      <h1>Методичка логопеда</h1>
       <p class="sub">Логопед Шерматова Юлдуз Аминбаевна · дети 4, 5 и 6 лет · речь и умственное развитие</p>
     </div>
   </div>
@@ -2539,8 +2545,34 @@ li{margin:0 0 7px}
       }
 
       /* строит раскладку; возвращает объект задания */
+      function compactRow(src){
+        var c=src.cloneNode(true);
+        var bg=c.querySelector('rect'); if(bg) bg.parentNode.removeChild(bg);
+        var lb=c.querySelectorAll('text[font-size="12"]');
+        for(var i=0;i<lb.length;i++) lb[i].parentNode.removeChild(lb[i]);
+        var box=document.createElement('div');
+        box.className='crow';
+        box.innerHTML='<svg viewBox="0 0 600 70" xmlns="http://www.w3.org/2000/svg">'
+                     +'<g transform="translate(0,-25)">'+c.innerHTML+'</g></svg>';
+        return box;
+      }
+      /* колонка из «начинки» листа: заголовок + строки прописей + слова */
+      function columnOf(p){
+        var rows=p.querySelectorAll('svg.wr');
+        if(!rows.length) return null;
+        var col=document.createElement('div');
+        col.className='pcol';
+        var t=document.createElement('div');
+        t.className='ctitle'; t.innerHTML=(titles[p.id]||p.id);
+        col.appendChild(t);
+        for(var i=0;i<rows.length;i++) col.appendChild(compactRow(rows[i]));
+        var ch=p.querySelector('.chant');
+        if(ch){ var w=document.createElement('div'); w.className='cwords'; w.innerHTML=ch.innerHTML; col.appendChild(w); }
+        return col;
+      }
+
       function buildJob(ids,size){
-        var land=(size!==1 && size!=='c');
+        var land=(size!==1);
         var PW=land?1047:718, PH=land?718:1047;
         var cols=(size===1?1:2), rows=(size===4?2:1);
         var cellW=Math.floor(PW/cols), cellH=Math.floor(PH/rows);
@@ -2548,29 +2580,24 @@ li{margin:0 0 7px}
         for(var i=0;i<ids.length;i++){var el=document.getElementById(ids[i]); if(el) sel.push(el);}
         if(!sel.length) return null;
 
-        var orig=[];
-        for(var i=0;i<sel.length;i++){ orig.push({el:sel[i], parent:sel[i].parentNode, next:sel[i].nextSibling}); }
-
-        body.className+=' measure';
-        var fit=[];
-        for(var i=0;i<sel.length;i++){
-          var el=sel[i], lo=0.30, hi=1.0, best=0.30;
-          for(var it=0; it<7; it++){
-            var sc=(lo+hi)/2;
-            el.style.width=Math.round(cellW/sc)+'px';
-            var h=el.offsetHeight||1000;
-            if(h*sc<=cellH){ best=sc; lo=sc; } else { hi=sc; }
-          }
-          el.style.width='';
-          fit.push(best);
-        }
-        body.className=body.className.replace(/\s*\bmeasure\b/g,'');
-
         var stage=document.createElement('div');
         stage.className='pvstage';
         document.querySelector('.wrap').appendChild(stage);
 
-        var sheets=[], per=cols*rows, sheet=null;
+        var orig=[], sheets=[], per=cols*rows, sheet=null;
+
+        /* для 2 и 4 на лист листы с прописями собираем заново — строками, без пустот */
+        var useCols = (size!==1);
+
+        body.className+=' measure';
+        var hs=[];
+        for(var i=0;i<sel.length;i++){
+          sel[i].style.width='718px';
+          hs.push(sel[i].offsetHeight||1400);
+          sel[i].style.width='';
+        }
+        body.className=body.className.replace(/\s*\bmeasure\b/g,'');
+
         for(var i=0;i<sel.length;i++){
           if(i%per===0){
             sheet=document.createElement('div');
@@ -2578,16 +2605,25 @@ li{margin:0 0 7px}
             sheet.style.width=PW+'px'; sheet.style.height=PH+'px';
             stage.appendChild(sheet); sheets.push(sheet);
           }
-          var el=sel[i], k=fit[i];
-          el.className+=' sel';
+          var p=sel[i];
           var box=document.createElement('div');
           box.className='pbox';
           box.style.width=cellW+'px'; box.style.height=cellH+'px';
-          sheet.appendChild(box); box.appendChild(el);
-          el.style.width=Math.round(cellW/k)+'px';
-          el.style.transformOrigin='top left';
-          el.style.transform='scale('+k+')';
-          el.style.webkitTransform='scale('+k+')';
+          sheet.appendChild(box);
+
+          var col = useCols ? columnOf(p) : null;
+          if(col){
+            box.appendChild(col);                   /* строки занимают колонку целиком */
+          } else {
+            orig.push({el:p, parent:p.parentNode, next:p.nextSibling});
+            p.className+=' sel';
+            box.appendChild(p);
+            var k=Math.min(cellW/718, cellH/(hs[i]||1400));   /* вписываем целиком, без обрезки */
+            p.style.width='718px';
+            p.style.transformOrigin='top left';
+            p.style.transform='scale('+k+')';
+            p.style.webkitTransform='scale('+k+')';
+          }
         }
         return {stage:stage, sheets:sheets, orig:orig, land:land, PW:PW, PH:PH, size:size, compact:false, ids:ids};
       }
