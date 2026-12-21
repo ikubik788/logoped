@@ -507,6 +507,13 @@ body.previewing .cpage{box-shadow:0 4px 18px rgba(47,42,63,.18);outline:1px soli
 .wmrow{display:flex;gap:9px;align-items:flex-start;font-size:15px;cursor:pointer;line-height:1.35}
 .wmbtns{display:flex;gap:10px;justify-content:flex-end;margin-top:16px}
 
+.cflow{width:718px}
+body.printsel .cflow{page-break-after:always;break-after:page}
+body.printsel .cflow:last-child{page-break-after:auto;break-after:auto}
+body.previewing .pvstage.flow .cflow{background:#fff;box-shadow:0 4px 18px rgba(47,42,63,.18);
+ outline:1px solid #d9d2c6;margin:0 0 18px;
+ background-image:repeating-linear-gradient(to bottom, transparent 0 1046px, #f0c9d6 1046px 1048px)}
+
 /* ---------- предпросмотр печати ---------- */
 .pvstage{display:none}
 .pvstage.show{display:block;transform-origin:top left}
@@ -2610,7 +2617,29 @@ li{margin:0 0 7px}
         return c;
       }
 
+      /* «1 на лист» — лист печатается как есть, без масштаба: ничего не теряется */
+      function buildFlow(ids){
+        var sel=[];
+        for(var i=0;i<ids.length;i++){var el=document.getElementById(ids[i]); if(el) sel.push(el);}
+        if(!sel.length) return null;
+        var stage=document.createElement('div');
+        stage.className='pvstage flow';
+        document.querySelector('.wrap').appendChild(stage);
+        var orig=[];
+        for(var i=0;i<sel.length;i++){
+          var el=sel[i];
+          orig.push({el:el, parent:el.parentNode, next:el.nextSibling});
+          var wrapd=document.createElement('div');
+          wrapd.className='cflow';
+          stage.appendChild(wrapd);
+          wrapd.appendChild(el);
+          el.className+=' sel';
+        }
+        return {stage:stage, sheets:[], orig:orig, land:false, PW:718, PH:1047, size:1, compact:false, ids:ids};
+      }
+
       function buildJob(ids,size){
+        if(size===1) return buildFlow(ids);
         var land=(size!==1);
         var PW=land?1047:718, PH=land?718:1047;
         var cols=(size===1?1:2), rows=(size===4?2:1);
