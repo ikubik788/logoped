@@ -2663,8 +2663,8 @@ li{margin:0 0 7px}
               while(col.offsetHeight>cellH && gap>0 && guard++<30){ gap--; setGap(gap); }
             }
             var ch=col.offsetHeight;
-            if(ch>cellH){                            /* всё содержимое целиком — вписываем масштабом */
-              var kc=cellH/ch;
+            if(ch>cellH-6){                          /* всё содержимое целиком — вписываем масштабом */
+              var kc=(cellH-6)/ch;
               col.style.transformOrigin='top left';
               col.style.transform='scale('+kc+')';
               col.style.webkitTransform='scale('+kc+')';
