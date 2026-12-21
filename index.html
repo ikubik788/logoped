@@ -469,6 +469,32 @@ h2 .dot{box-shadow:0 2px 6px rgba(47,42,63,.07)}
   body.compactmode .ctitle{color:#2f2a3f}
 }
 
+/* ---------- предпросмотр печати ---------- */
+.pvstage{display:none}
+.pvstage.show{display:block;transform-origin:top left}
+body.previewing .wrap > *:not(.pvstage){display:none !important}
+body.previewing .page{display:none !important}
+body.previewing .pvstage .page.sel{display:block !important}
+body.previewing{background:#efe9e0}
+body.previewing .psheet{display:flex;flex-wrap:wrap;align-items:flex-start;background:#fff;
+ box-shadow:0 4px 18px rgba(47,42,63,.18);margin:0 0 18px;overflow:hidden;
+ outline:1px solid #d9d2c6;position:relative}
+body.previewing .pbox{overflow:hidden;flex:0 0 auto}
+body.previewing .pvstage.compact .compose{display:block;background:#fff;width:718px;padding:0;
+ box-shadow:0 4px 18px rgba(47,42,63,.18);outline:1px solid #d9d2c6;
+ background-image:repeating-linear-gradient(to bottom, transparent 0 1046px, #e8b4c4 1046px 1048px)}
+#pvwrap{display:none}
+body.previewing #pvwrap{display:block}
+.pvbar{display:none;position:fixed;left:0;right:0;bottom:0;z-index:70;background:#fff;
+ border-top:2px solid var(--line);padding:10px 14px;align-items:center;gap:10px;
+ box-shadow:0 -4px 16px rgba(47,42,63,.10);font-size:14px}
+.pvbar .pvsp{flex:1}
+.prbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.bigprint.ghostb{background:#fff;color:var(--pink)}
+body.previewing .backb,body.previewing .burger{display:none}
+@media print{.pvbar{display:none !important}}
+@media (max-width:640px){.prbtns{grid-template-columns:1fr}.pvbar{flex-wrap:wrap}}
+
 /* ---------- блоки ---------- */
 section{background:var(--card);border-radius:var(--r);padding:20px;margin:0 0 18px;
  border:2px solid var(--line)}
@@ -580,12 +606,19 @@ li{margin:0 0 7px}
 </header>
 
 <div class="wrap">
+<div id="pvwrap"></div>
 
 <button class="burger" id="burger" aria-label="Меню" aria-expanded="false">
   <span></span><span></span><span></span>
 </button>
 
 <button class="backb" id="backb">← Назад</button>
+<div class="pvbar" id="pvbar">
+  <span id="pvinfo"></span>
+  <span class="pvsp"></span>
+  <button class="minib" id="pvprint">🖨 Печать</button>
+  <button class="minib" id="pvclose">Закрыть</button>
+</div>
 <div class="scrim" id="scrim"></div>
 
 <aside class="sidebar" id="sidebar">
@@ -1458,7 +1491,10 @@ li{margin:0 0 7px}
   </div>
   <div id="sellist"></div>
 
-  <button class="bigprint" id="doprint">🖨 Печать выбранного</button>
+  <div class="prbtns">
+    <button class="bigprint ghostb" id="dopreview">👁 Предпросмотр</button>
+    <button class="bigprint" id="doprint">🖨 Печать выбранного</button>
+  </div>
   <p class="small">Если в окне печати листы выходят за край — поставьте в настройках браузера поля «минимальные» и масштаб 100%.</p>
 </section>
 
@@ -2494,50 +2530,8 @@ li{margin:0 0 7px}
         return r.value==='c' ? 'c' : parseInt(r.value,10);
       }
 
-      /* ---- компактная печать: только строки прописей, подряд ---- */
-      function printCompact(ids){
-        var host=document.createElement('div');
-        host.className='compose';
-        var any=false;
-        for(var i=0;i<ids.length;i++){
-          var p=document.getElementById(ids[i]); if(!p) continue;
-          var rows=p.querySelectorAll('svg.wr');
-          if(!rows.length) continue;
-          any=true;
-          var ttl=document.createElement('div');
-          ttl.className='ctitle';
-          ttl.innerHTML=(titles[p.id]||p.id);
-          host.appendChild(ttl);
-          for(var r=0;r<rows.length;r++){
-            var src=rows[r].cloneNode(true);
-            var bg=src.querySelector('rect'); if(bg) bg.parentNode.removeChild(bg);
-            var labels=src.querySelectorAll('text[font-size="12"]');
-            for(var L=0;L<labels.length;L++){ labels[L].parentNode.removeChild(labels[L]); }
-            var inner=src.innerHTML;
-            var box=document.createElement('div');
-            box.className='crow';
-            box.innerHTML='<svg viewBox="0 0 600 70" xmlns="http://www.w3.org/2000/svg">'
-                         +'<g transform="translate(0,-25)">'+inner+'</g></svg>';
-            host.appendChild(box);
-          }
-        }
-        if(!any){ alert('В выбранных листах нет строк для прописей. Отметьте листы букв или цифр.'); return; }
-        document.querySelector('.wrap').appendChild(host);
-        body.className=body.className.replace(/\s*\bprintsel\b/g,'')+' printsel compactmode';
-        var done=false;
-        var cleanup=function(){
-          if(done) return; done=true;
-          if(host.parentNode) host.parentNode.removeChild(host);
-          body.className=body.className.replace(/\s*\b(printsel|compactmode)\b/g,'');
-          clearPage();
-          if(window.__show) window.__show(location.hash);
-        };
-        if('onafterprint' in window){
-          var after=function(){ window.removeEventListener('afterprint',after); cleanup(); };
-          window.addEventListener('afterprint',after);
-        } else { setTimeout(cleanup,4000); }
-        window.print();
-      }
+      /* ---------- общий механизм: собрать листы, напечатать или показать ---------- */
+      var JOB=null;
 
       function setPage(land){
         var st=document.getElementById('pgorient');
@@ -2548,19 +2542,19 @@ li{margin:0 0 7px}
         var st=document.getElementById('pgorient'); if(st&&st.parentNode) st.parentNode.removeChild(st);
       }
 
-      window.__printPages=function(ids,size){
-        if(size==='c'){ return printCompact(ids); }
-        var land=(size!==1);
-        setPage(land);
-        /* печатная область A4 при полях 10 мм */
+      /* строит раскладку; возвращает объект задания */
+      function buildJob(ids,size){
+        var land=(size!==1 && size!=='c');
         var PW=land?1047:718, PH=land?718:1047;
         var cols=(size===1?1:2), rows=(size===4?2:1);
         var cellW=Math.floor(PW/cols), cellH=Math.floor(PH/rows);
         var sel=[];
         for(var i=0;i<ids.length;i++){var el=document.getElementById(ids[i]); if(el) sel.push(el);}
-        if(!sel.length) return;
+        if(!sel.length) return null;
 
-        /* подбираем ширину вёрстки так, чтобы лист заполнил ячейку и по ширине, и по высоте */
+        var orig=[];
+        for(var i=0;i<sel.length;i++){ orig.push({el:sel[i], parent:sel[i].parentNode, next:sel[i].nextSibling}); }
+
         body.className+=' measure';
         var fit=[];
         for(var i=0;i<sel.length;i++){
@@ -2576,56 +2570,150 @@ li{margin:0 0 7px}
         }
         body.className=body.className.replace(/\s*\bmeasure\b/g,'');
 
-        var sheets=[], boxes=[], per=cols*rows, sheet=null;
+        var stage=document.createElement('div');
+        stage.className='pvstage';
+        document.querySelector('.wrap').appendChild(stage);
+
+        var sheets=[], per=cols*rows, sheet=null;
         for(var i=0;i<sel.length;i++){
           if(i%per===0){
             sheet=document.createElement('div');
             sheet.className='psheet';
-            sel[i].parentNode.insertBefore(sheet, sel[i]);
-            sheets.push(sheet);
+            sheet.style.width=PW+'px'; sheet.style.height=PH+'px';
+            stage.appendChild(sheet); sheets.push(sheet);
           }
           var el=sel[i], k=fit[i];
           el.className+=' sel';
           var box=document.createElement('div');
           box.className='pbox';
-          box.style.width=cellW+'px';
-          box.style.height=cellH+'px';
-          sheet.appendChild(box);
-          box.appendChild(el);
+          box.style.width=cellW+'px'; box.style.height=cellH+'px';
+          sheet.appendChild(box); box.appendChild(el);
           el.style.width=Math.round(cellW/k)+'px';
           el.style.transformOrigin='top left';
           el.style.transform='scale('+k+')';
           el.style.webkitTransform='scale('+k+')';
-          boxes.push({box:box, el:el, sheet:sheet});
         }
-        body.className=body.className.replace(/\s*\bprintsel\b/g,'')+' printsel';
+        return {stage:stage, sheets:sheets, orig:orig, land:land, PW:PW, PH:PH, size:size, compact:false};
+      }
 
-        var done=false;
-        var cleanup=function(){
-          if(done) return; done=true;
-          for(var i=0;i<boxes.length;i++){
-            var el=boxes[i].el;
-            el.style.width=''; el.style.transform=''; el.style.webkitTransform=''; el.style.transformOrigin='';
-            el.className=el.className.replace(/\s*\bsel\b/g,'');
-            boxes[i].sheet.parentNode.insertBefore(el, boxes[i].sheet);
+      /* компактный режим: только строки прописей подряд */
+      function buildCompact(ids){
+        var host=document.createElement('div');
+        host.className='compose';
+        var any=false;
+        for(var i=0;i<ids.length;i++){
+          var p=document.getElementById(ids[i]); if(!p) continue;
+          var rows=p.querySelectorAll('svg.wr');
+          if(!rows.length) continue;
+          any=true;
+          var ttl=document.createElement('div');
+          ttl.className='ctitle'; ttl.innerHTML=(titles[p.id]||p.id);
+          host.appendChild(ttl);
+          for(var r=0;r<rows.length;r++){
+            var src=rows[r].cloneNode(true);
+            var bg=src.querySelector('rect'); if(bg) bg.parentNode.removeChild(bg);
+            var labels=src.querySelectorAll('text[font-size="12"]');
+            for(var L=0;L<labels.length;L++){ labels[L].parentNode.removeChild(labels[L]); }
+            var box=document.createElement('div');
+            box.className='crow';
+            box.innerHTML='<svg viewBox="0 0 600 70" xmlns="http://www.w3.org/2000/svg">'
+                         +'<g transform="translate(0,-25)">'+src.innerHTML+'</g></svg>';
+            host.appendChild(box);
           }
-          for(var i=0;i<sheets.length;i++){ if(sheets[i].parentNode) sheets[i].parentNode.removeChild(sheets[i]); }
-          body.className=body.className.replace(/\s*\b(printsel|measure)\b/g,'');
-          clearPage();
-          if(window.__show) window.__show(location.hash);
-        };
-        if('onafterprint' in window){
-          var after=function(){ window.removeEventListener('afterprint',after); cleanup(); };
-          window.addEventListener('afterprint',after);
-        } else if(window.matchMedia){
-          var mq=window.matchMedia('print');
-          var once=function(m){ if(!m.matches){ if(mq.removeEventListener) mq.removeEventListener('change',once); cleanup(); } };
-          if(mq.addEventListener) mq.addEventListener('change',once);
-        } else {
-          setTimeout(cleanup,4000);
         }
+        if(!any) return null;
+        var stage=document.createElement('div');
+        stage.className='pvstage compact';
+        stage.appendChild(host);
+        document.querySelector('.wrap').appendChild(stage);
+        return {stage:stage, sheets:[], orig:[], land:false, PW:718, PH:1047, size:'c', compact:true};
+      }
+
+      function endJob(){
+        if(!JOB) return;
+        for(var i=0;i<JOB.orig.length;i++){
+          var o=JOB.orig[i], el=o.el;
+          el.style.width=''; el.style.transform=''; el.style.webkitTransform=''; el.style.transformOrigin='';
+          el.className=el.className.replace(/\s*\bsel\b/g,'');
+          o.parent.insertBefore(el, o.next);
+        }
+        if(JOB.stage && JOB.stage.parentNode) JOB.stage.parentNode.removeChild(JOB.stage);
+        JOB=null;
+        body.className=body.className.replace(/\s*\b(printsel|compactmode|previewing|measure)\b/g,'');
+        clearPage();
+        if(window.__show) window.__show(location.hash);
+      }
+
+      function startJob(ids,size){
+        endJob();
+        JOB = (size==='c') ? buildCompact(ids) : buildJob(ids,size);
+        if(!JOB){
+          alert(size==='c' ? 'В выбранных листах нет строк для прописей. Отметьте листы букв или цифр.'
+                           : 'Отметьте хотя бы один лист');
+          return false;
+        }
+        setPage(JOB.land);
+        return true;
+      }
+
+      window.__printPages=function(ids,size){
+        if(!startJob(ids,size)) return;
+        body.className+= JOB.compact ? ' printsel compactmode' : ' printsel';
+        var fired=false;
+        if('onafterprint' in window){
+          var after=function(){ window.removeEventListener('afterprint',after); if(!fired){fired=true; endJob();} };
+          window.addEventListener('afterprint',after);
+        } else { setTimeout(function(){ if(!fired){fired=true; endJob();} },4000); }
         window.print();
       };
+
+      /* ---------- предпросмотр ---------- */
+      function fitPreview(){
+        if(!JOB) return;
+        var avail=document.querySelector('.wrap').clientWidth-8;
+        var k=Math.min(1, avail/JOB.PW);
+        JOB.stage.style.transform='scale('+k+')';
+        JOB.stage.style.width=JOB.PW+'px';
+        var hh=JOB.stage.scrollHeight||0;
+        document.getElementById('pvwrap').style.height=Math.ceil(hh*k)+'px';
+      }
+      window.__preview=function(ids,size){
+        if(!startJob(ids,size)) return;
+        body.className+=' previewing';
+        var bar=document.getElementById('pvbar');
+        document.getElementById('pvinfo').innerHTML =
+          JOB.compact ? 'Компактно · строки подряд, листы A4 книжные'
+                      : (JOB.sheets.length+' '+plural(JOB.sheets.length,'лист','листа','листов')
+                         +' A4 · '+(JOB.land?'альбомные':'книжный')
+                         +' · '+(size===1?'1':size)+' на лист');
+        bar.style.display='flex';
+        JOB.stage.className+=' show';
+        fitPreview();
+        window.scrollTo(0,0);
+      };
+      function plural(n,a,b,c){ var m=n%100; if(m>=11&&m<=14) return c; m=n%10;
+        return m===1?a:(m>=2&&m<=4?b:c); }
+      window.addEventListener('resize',function(){ if(body.className.indexOf('previewing')>=0) fitPreview(); });
+
+      function checkedIds(){
+        var ids=[]; for(var i=0;i<boxes.length;i++) if(boxes[i].checked) ids.push(boxes[i].value);
+        return ids;
+      }
+      document.getElementById('dopreview').addEventListener('click',function(){
+        var ids=checkedIds();
+        if(!ids.length){ alert('Отметьте хотя бы один лист'); return; }
+        window.__preview(ids, sizeNow());
+      });
+      document.getElementById('pvclose').addEventListener('click',function(){
+        document.getElementById('pvbar').style.display='none';
+        endJob();
+      });
+      document.getElementById('pvprint').addEventListener('click',function(){
+        var compact=JOB&&JOB.compact, ids=checkedIds(), sz=sizeNow();
+        document.getElementById('pvbar').style.display='none';
+        endJob();
+        window.__printPages(ids, sz);
+      });
       document.getElementById('doprint').addEventListener('click',function(){
         var ids=[];
         for(var i=0;i<boxes.length;i++) if(boxes[i].checked) ids.push(boxes[i].value);
