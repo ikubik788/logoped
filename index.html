@@ -537,7 +537,6 @@ svg.neigh{width:100%;max-width:330px;display:block;margin:0 0 14px}
 .pagedcol{counter-reset:blk}
 .pagedcol>h2{column-span:all}
 .pagedcol>.lead{column-span:all}
-.pagedcol .mat,.pagedcol table,.pagedcol .chant{break-inside:auto;page-break-inside:auto}
 
 /* тексты для взрослых печатаются компактнее — их читают родители, а не дети */
 .pcol.dense{font-size:13.5px;line-height:1.45}
@@ -2902,24 +2901,36 @@ li{margin:0 0 7px}
         }
         function overflows(){ return cur.scrollWidth > cur.clientWidth+2; }
         newPage();
-        for(var i=0;i<kids.length;i++){
-          var k=kids[i];
-          if(k.nodeType===3 && !String(k.textContent).trim()) continue;
-          cur.appendChild(k);
-          if(overflows()){
-            if(cur.childNodes.length>1){      /* не влез — переносим на новый лист */
-              cur.removeChild(k);
+        function place(node){
+          if(node.nodeType===3 && !String(node.textContent).trim()) return;
+          cur.appendChild(node);
+          if(!overflows()) return;
+          cur.removeChild(node);
+          if(cur.childNodes.length){          /* не влез в остаток листа — начинаем новый */
+            newPage();
+            cur.appendChild(node);
+            if(!overflows()) return;
+            cur.removeChild(node);
+          }
+          /* кусок крупнее целого листа — режем его по внутренним частям */
+          var inner=[].slice.call(node.childNodes);
+          if(!node.cloneNode || inner.length<2){ cur.appendChild(node); return; }
+          var shell=node.cloneNode(false);
+          cur.appendChild(shell);
+          for(var j=0;j<inner.length;j++){
+            var piece=inner[j];
+            if(piece.nodeType===3 && !String(piece.textContent).trim()) continue;
+            shell.appendChild(piece);
+            if(overflows()){
+              shell.removeChild(piece);
               newPage();
-              cur.appendChild(k);
-              if(overflows() && k.style){     /* один кусок крупнее листа — разрешаем ему переноситься */
-                k.style.breakInside='auto';
-                k.style.pageBreakInside='auto';
-                var inner=k.querySelectorAll('*');
-                for(var z=0;z<inner.length;z++){ if(inner[z].style){ inner[z].style.breakInside='auto'; } }
-              }
+              shell=node.cloneNode(false);
+              cur.appendChild(shell);
+              shell.appendChild(piece);
             }
           }
         }
+        for(var i=0;i<kids.length;i++) place(kids[i]);
         return pages;
       }
 
