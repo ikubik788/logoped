@@ -2713,6 +2713,16 @@ li{margin:0 0 7px}
           col.style.transformOrigin='top center';
           col.style.transform='scale('+k+')';
           col.style.webkitTransform='scale('+k+')';
+        } else if(rws.length){
+          /* лист влез без уменьшения — раздвинем строки, чтобы заполнить ячейку */
+          var hh=col.offsetHeight;
+          if(hh<cellH-10){
+            var g=Math.min(16, Math.max(3, Math.floor((cellH-hh)/rws.length)+3));
+            setGap(g);
+            var gd=0;
+            while(col.offsetHeight>cellH && g>3 && gd++<30){ g--; setGap(g); }
+            if(col.offsetHeight>cellH) setGap(3);
+          }
         }
         return {ok:true, k:k, used:(useCols?'две колонки':'одна колонка')+(k<1?' с уменьшением':'')};
       }
