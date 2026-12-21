@@ -2644,7 +2644,8 @@ li{margin:0 0 7px}
         setGap(3);
 
         var h=col.offsetHeight, used='одна колонка';
-        if(h>cellH){                       /* не влезло — раскладываем в две колонки, как в книге */
+        var allowCols = (cellW>=660);      /* в узкой ячейке колонка стала бы слишком тесной для письма */
+        if(h>cellH && allowCols){          /* не влезло — раскладываем в две колонки, как в книге */
           col.style.columnCount='2';
           col.style.columnGap='16px';
           h=col.offsetHeight; used='две колонки';
