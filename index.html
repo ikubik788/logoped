@@ -2614,9 +2614,9 @@ li{margin:0 0 7px}
           var col = useCols ? columnOf(p) : null;
           if(col){
             box.appendChild(col);                   /* строки занимают колонку целиком */
-            var ch=col.offsetHeight;                /* если чуть не влезает — мягко подожмём */
-            if(ch>cellH){
-              var kc=cellH/ch;
+            var ch=col.offsetHeight;                /* подгоняем колонку ровно под высоту ячейки */
+            if(ch>0){
+              var kc=Math.min(cellH/ch, 1.25);      /* не раздуваем больше чем на четверть */
               col.style.width=Math.round(cellW/kc)+'px';
               col.style.transformOrigin='top left';
               col.style.transform='scale('+kc+')';
