@@ -2591,6 +2591,7 @@ li{margin:0 0 7px}
 
         var stage=document.createElement('div');
         stage.className='pvstage';
+        stage.style.cssText='display:block;position:absolute;left:-10000px;top:0';
         document.querySelector('.wrap').appendChild(stage);
 
         var orig=[], sheets=[], per=cols*rows, sheet=null;
@@ -2651,6 +2652,7 @@ li{margin:0 0 7px}
             p.style.webkitTransform='scale('+k+')';
           }
         }
+        stage.style.cssText='';
         return {stage:stage, sheets:sheets, orig:orig, land:land, PW:PW, PH:PH, size:size, compact:false, ids:ids};
       }
 
@@ -2659,6 +2661,7 @@ li{margin:0 0 7px}
         var PH=1047, PW=718;
         var stage=document.createElement('div');
         stage.className='pvstage compact';
+        stage.style.cssText='display:block;position:absolute;left:-10000px;top:0';
         document.querySelector('.wrap').appendChild(stage);
 
         function newPage(){
@@ -2685,6 +2688,7 @@ li{margin:0 0 7px}
             page.appendChild(items[i]);
           }
         }
+        stage.style.cssText='';
         return {stage:stage, sheets:[], orig:[], land:false, PW:PW, PH:PH, size:'c', compact:true, ids:ids};
       }
 
