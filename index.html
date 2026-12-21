@@ -2697,6 +2697,19 @@ li{margin:0 0 7px}
          выбирается тот вариант, в котором содержимое на бумаге получается крупнее */
       /* сколько места содержимое занимает по ширине (бывает, что картинка или таблица шире колонки) */
       function widthNeed(col){ return sizeNeed(col).w; }
+      /* фактические границы на экране — с учётом уже применённого масштаба */
+      function rectNeed(col){
+        var b=col.getBoundingClientRect(), mw=b.width, mh=b.height;
+        var all=col.querySelectorAll('*');
+        for(var i=0;i<all.length;i++){
+          var e=all[i]; if(e.children.length) continue;
+          var r=e.getBoundingClientRect();
+          if(!r.width && !r.height) continue;
+          if(r.right-b.left>mw) mw=r.right-b.left;
+          if(r.bottom-b.top>mh) mh=r.bottom-b.top;
+        }
+        return {w:mw, h:mh};
+      }
       function sizeNeed(col){
         var b=col.getBoundingClientRect(), mw=0, mh=0;
         var all=col.querySelectorAll('*');
@@ -2768,7 +2781,7 @@ li{margin:0 0 7px}
           /* контрольный замер: если из-за округлений что-то всё же выступает — подтягиваем */
           for(var pass=0; pass<3; pass++){
             var box=col.parentNode.getBoundingClientRect();
-            var n=sizeNeed(col);
+            var n=rectNeed(col);
             var over=Math.max(n.h-(box.height-2), n.w-(box.width-2));
             if(over<=0) break;
             k=k*Math.min(0.999, (box.height-4)/n.h);
