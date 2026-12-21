@@ -271,6 +271,7 @@ table.sl td.w{width:38%;font-weight:600}
   header,.sidebar,.burger,.scrim,.backb,.pager,.printbtn,.regen{display:none !important}
   body{padding-left:0 !important;background:#fff}
   .wrap{padding:0 !important;max-width:none}
+  body.js.printsel .page:not(.sel){display:none !important}
   body.printsel .page{display:none !important}
   body.printsel .page.sel{display:block !important;border:0;padding:0;margin:0;background:#fff}
   body.printsel .psheet{page-break-after:always;break-after:page;display:flex;flex-wrap:wrap;align-items:flex-start}
@@ -462,6 +463,7 @@ h2 .dot{box-shadow:0 2px 6px rgba(47,42,63,.07)}
 .crow{margin:0 0 3px;page-break-inside:avoid;break-inside:avoid}
 .crow svg{width:100%;height:auto;display:block}
 @media print{
+  body.js.compactmode .page{display:none !important}
   body.compactmode .page{display:none !important}
   body.compactmode .compose{display:block !important}
   body.compactmode .ctitle{color:#2f2a3f}
@@ -1443,8 +1445,8 @@ li{margin:0 0 7px}
   <h3>Сколько заданий на один лист A4</h3>
   <div class="szpick">
     <label><input type="radio" name="sz" value="1" checked> <b>1 на лист</b><span>крупно, для малышей</span></label>
-    <label><input type="radio" name="sz" value="2"> <b>2 на лист</b><span>экономно, обычный размер</span></label>
-    <label><input type="radio" name="sz" value="4"> <b>4 на лист</b><span>мелко, для старших</span></label>
+    <label><input type="radio" name="sz" value="2"> <b>2 на лист</b><span>альбомный лист, два задания рядом</span></label>
+    <label><input type="radio" name="sz" value="4"> <b>4 на лист</b><span>альбомный лист, четыре задания</span></label>
     <label class="wide"><input type="radio" name="sz" value="c"> <b>Компактно — только строки</b><span>как в настоящих прописях: строки букв и цифр идут подряд и заполняют лист, 2–3 буквы на страницу. Картинки и пояснения не печатаются.</span></label>
   </div>
 
@@ -2527,6 +2529,7 @@ li{margin:0 0 7px}
           if(done) return; done=true;
           if(host.parentNode) host.parentNode.removeChild(host);
           body.className=body.className.replace(/\s*\b(printsel|compactmode)\b/g,'');
+          clearPage();
           if(window.__show) window.__show(location.hash);
         };
         if('onafterprint' in window){
@@ -2536,9 +2539,21 @@ li{margin:0 0 7px}
         window.print();
       }
 
+      function setPage(land){
+        var st=document.getElementById('pgorient');
+        if(!st){ st=document.createElement('style'); st.id='pgorient'; document.head.appendChild(st); }
+        st.innerHTML='@page{size:A4 '+(land?'landscape':'portrait')+';margin:10mm}';
+      }
+      function clearPage(){
+        var st=document.getElementById('pgorient'); if(st&&st.parentNode) st.parentNode.removeChild(st);
+      }
+
       window.__printPages=function(ids,size){
         if(size==='c'){ return printCompact(ids); }
-        var PW=718, PH=1047;                      /* печатная область A4 при полях 10 мм */
+        var land=(size!==1);
+        setPage(land);
+        /* печатная область A4 при полях 10 мм */
+        var PW=land?1047:718, PH=land?718:1047;
         var cols=(size===1?1:2), rows=(size===4?2:1);
         var cellW=Math.floor(PW/cols), cellH=Math.floor(PH/rows);
         var sel=[];
@@ -2560,14 +2575,14 @@ li{margin:0 0 7px}
           }
           var el=sel[i];
           el.className+=' sel';
-          var k=Math.min(cellW/PW, cellH/(hs[i]||1000));
+          var k=Math.min(cellW/718, cellH/(hs[i]||1000));
           var box=document.createElement('div');
           box.className='pbox';
           box.style.width=cellW+'px';
           box.style.height=cellH+'px';
           sheet.appendChild(box);
           box.appendChild(el);
-          el.style.width=PW+'px';
+          el.style.width='718px';
           el.style.transformOrigin='top left';
           el.style.transform='scale('+k+')';
           el.style.webkitTransform='scale('+k+')';
@@ -2586,6 +2601,7 @@ li{margin:0 0 7px}
           }
           for(var i=0;i<sheets.length;i++){ if(sheets[i].parentNode) sheets[i].parentNode.removeChild(sheets[i]); }
           body.className=body.className.replace(/\s*\b(printsel|measure)\b/g,'');
+          clearPage();
           if(window.__show) window.__show(location.hash);
         };
         if('onafterprint' in window){
