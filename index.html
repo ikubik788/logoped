@@ -469,10 +469,20 @@ h2 .dot{box-shadow:0 2px 6px rgba(47,42,63,.07)}
   body.compactmode .ctitle{color:#2f2a3f}
 }
 
+/* панель предпросмотра в потоке страницы */
+.pvroot{display:block}
+.pvtools{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#fff;
+ border:2px solid var(--line);border-radius:14px;padding:10px 12px;margin:0 0 14px}
+.pvtools:last-child{margin:14px 0 0}
+.pvtools .pvi{flex:1;font-size:14px;color:var(--muted);min-width:140px}
+.pvclip{overflow:hidden}
+body.previewing .printbtn,body.previewing .regen,body.previewing .tipbox,
+body.previewing .bubble,body.previewing .pager{display:none !important}
+
 /* ---------- предпросмотр печати ---------- */
 .pvstage{display:none}
 .pvstage.show{display:block;transform-origin:top left}
-body.previewing .wrap > *:not(.pvstage){display:none !important}
+body.previewing .wrap > *:not(.pvroot){display:none !important}
 body.previewing .page{display:none !important}
 body.previewing .pvstage .page.sel{display:block !important}
 body.previewing{background:#efe9e0}
@@ -483,17 +493,10 @@ body.previewing .pbox{overflow:hidden;flex:0 0 auto}
 body.previewing .pvstage.compact .compose{display:block;background:#fff;width:718px;padding:0;
  box-shadow:0 4px 18px rgba(47,42,63,.18);outline:1px solid #d9d2c6;
  background-image:repeating-linear-gradient(to bottom, transparent 0 1046px, #e8b4c4 1046px 1048px)}
-#pvwrap{display:none}
-body.previewing #pvwrap{display:block}
-.pvbar{display:none;position:fixed;left:0;right:0;bottom:0;z-index:70;background:#fff;
- border-top:2px solid var(--line);padding:10px 14px;align-items:center;gap:10px;
- box-shadow:0 -4px 16px rgba(47,42,63,.10);font-size:14px}
-.pvbar .pvsp{flex:1}
 .prbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .bigprint.ghostb{background:#fff;color:var(--pink)}
 body.previewing .backb,body.previewing .burger{display:none}
-@media print{.pvbar{display:none !important}}
-@media (max-width:640px){.prbtns{grid-template-columns:1fr}.pvbar{flex-wrap:wrap}}
+@media (max-width:640px){.prbtns{grid-template-columns:1fr}}
 
 /* ---------- блоки ---------- */
 section{background:var(--card);border-radius:var(--r);padding:20px;margin:0 0 18px;
@@ -606,19 +609,12 @@ li{margin:0 0 7px}
 </header>
 
 <div class="wrap">
-<div id="pvwrap"></div>
 
 <button class="burger" id="burger" aria-label="Меню" aria-expanded="false">
   <span></span><span></span><span></span>
 </button>
 
 <button class="backb" id="backb">← Назад</button>
-<div class="pvbar" id="pvbar">
-  <span id="pvinfo"></span>
-  <span class="pvsp"></span>
-  <button class="minib" id="pvprint">🖨 Печать</button>
-  <button class="minib" id="pvclose">Закрыть</button>
-</div>
 <div class="scrim" id="scrim"></div>
 
 <aside class="sidebar" id="sidebar">
@@ -2593,7 +2589,7 @@ li{margin:0 0 7px}
           el.style.transform='scale('+k+')';
           el.style.webkitTransform='scale('+k+')';
         }
-        return {stage:stage, sheets:sheets, orig:orig, land:land, PW:PW, PH:PH, size:size, compact:false};
+        return {stage:stage, sheets:sheets, orig:orig, land:land, PW:PW, PH:PH, size:size, compact:false, ids:ids};
       }
 
       /* компактный режим: только строки прописей подряд */
@@ -2626,7 +2622,7 @@ li{margin:0 0 7px}
         stage.className='pvstage compact';
         stage.appendChild(host);
         document.querySelector('.wrap').appendChild(stage);
-        return {stage:stage, sheets:[], orig:[], land:false, PW:718, PH:1047, size:'c', compact:true};
+        return {stage:stage, sheets:[], orig:[], land:false, PW:718, PH:1047, size:'c', compact:true, ids:ids};
       }
 
       function endJob(){
@@ -2637,7 +2633,8 @@ li{margin:0 0 7px}
           el.className=el.className.replace(/\s*\bsel\b/g,'');
           o.parent.insertBefore(el, o.next);
         }
-        if(JOB.stage && JOB.stage.parentNode) JOB.stage.parentNode.removeChild(JOB.stage);
+        var dead = JOB.root || JOB.stage;
+        if(dead && dead.parentNode) dead.parentNode.removeChild(dead);
         JOB=null;
         body.className=body.className.replace(/\s*\b(printsel|compactmode|previewing|measure)\b/g,'');
         clearPage();
@@ -2669,28 +2666,49 @@ li{margin:0 0 7px}
 
       /* ---------- предпросмотр ---------- */
       function fitPreview(){
-        if(!JOB) return;
-        var avail=document.querySelector('.wrap').clientWidth-8;
+        if(!JOB || !JOB.root) return;
+        var avail=JOB.root.clientWidth-4;
         var k=Math.min(1, avail/JOB.PW);
-        JOB.stage.style.transform='scale('+k+')';
         JOB.stage.style.width=JOB.PW+'px';
-        var hh=JOB.stage.scrollHeight||0;
-        document.getElementById('pvwrap').style.height=Math.ceil(hh*k)+'px';
+        JOB.stage.style.transform='scale('+k+')';
+        var hh=JOB.stage.scrollHeight||JOB.PH;
+        JOB.clip.style.height=Math.ceil(hh*k)+'px';
+      }
+      function pvTools(info){
+        var bar=document.createElement('div');
+        bar.className='pvtools';
+        bar.innerHTML='<button class="minib" data-pvback>← Назад к выбору</button>'
+                     +'<span class="pvi">'+info+'</span>'
+                     +'<button class="minib add" data-pvprint>🖨 Отправить на печать</button>';
+        return bar;
       }
       window.__preview=function(ids,size){
         if(!startJob(ids,size)) return;
+        var info = JOB.compact ? 'Компактно · строки подряд · листы A4 книжные'
+                 : (JOB.sheets.length+' '+plural(JOB.sheets.length,'лист','листа','листов')
+                    +' A4 · '+(JOB.land?'альбомные':'книжные')+' · '+(size===1?'1':size)+' на лист');
+        var root=document.createElement('div'); root.className='pvroot';
+        var clip=document.createElement('div'); clip.className='pvclip';
+        clip.appendChild(JOB.stage);
+        root.appendChild(pvTools(info));
+        root.appendChild(clip);
+        root.appendChild(pvTools(info));
+        document.querySelector('.wrap').appendChild(root);
+        JOB.root=root; JOB.clip=clip;
         body.className+=' previewing';
-        var bar=document.getElementById('pvbar');
-        document.getElementById('pvinfo').innerHTML =
-          JOB.compact ? 'Компактно · строки подряд, листы A4 книжные'
-                      : (JOB.sheets.length+' '+plural(JOB.sheets.length,'лист','листа','листов')
-                         +' A4 · '+(JOB.land?'альбомные':'книжный')
-                         +' · '+(size===1?'1':size)+' на лист');
-        bar.style.display='flex';
         JOB.stage.className+=' show';
         fitPreview();
         window.scrollTo(0,0);
       };
+      document.addEventListener('click',function(e){
+        var t=e.target;
+        while(t&&t!==document.body&&!(t.hasAttribute&&(t.hasAttribute('data-pvback')||t.hasAttribute('data-pvprint')))){t=t.parentNode;}
+        if(!t||t===document.body) return;
+        var toPrint=t.hasAttribute('data-pvprint');
+        var ids=(JOB&&JOB.ids)?JOB.ids.slice():[], sz=(JOB?JOB.size:1);
+        endJob();
+        if(toPrint && ids.length) window.__printPages(ids, sz);
+      });
       function plural(n,a,b,c){ var m=n%100; if(m>=11&&m<=14) return c; m=n%10;
         return m===1?a:(m>=2&&m<=4?b:c); }
       window.addEventListener('resize',function(){ if(body.className.indexOf('previewing')>=0) fitPreview(); });
@@ -2703,16 +2721,6 @@ li{margin:0 0 7px}
         var ids=checkedIds();
         if(!ids.length){ alert('Отметьте хотя бы один лист'); return; }
         window.__preview(ids, sizeNow());
-      });
-      document.getElementById('pvclose').addEventListener('click',function(){
-        document.getElementById('pvbar').style.display='none';
-        endJob();
-      });
-      document.getElementById('pvprint').addEventListener('click',function(){
-        var compact=JOB&&JOB.compact, ids=checkedIds(), sz=sizeNow();
-        document.getElementById('pvbar').style.display='none';
-        endJob();
-        window.__printPages(ids, sz);
       });
       document.getElementById('doprint').addEventListener('click',function(){
         var ids=[];
