@@ -358,6 +358,71 @@ body.js .backb{display:inline-flex}
 .cu b{display:block;font-size:13px;color:var(--muted);margin-top:2px}
 @media (max-width:700px){.cugrid{grid-template-columns:repeat(4,1fr)}}
 
+/* ---------- поиск ---------- */
+.sbsearch{position:relative;margin:0 0 10px}
+.sbsearch input{width:100%;border:2px solid var(--line);border-radius:12px;padding:10px 32px 10px 12px;
+ font-size:15px;font-family:inherit;color:var(--ink);background:#fffdfa;-webkit-appearance:none}
+.sbsearch input:focus{outline:none;border-color:var(--c6)}
+.qclr{position:absolute;right:6px;top:6px;width:26px;height:26px;border:0;background:transparent;
+ font-size:20px;line-height:1;color:var(--muted);cursor:pointer;display:none}
+.sbsearch.has .qclr{display:block}
+.qres{display:none;margin:0 0 10px}
+.qres.on{display:block}
+.qres a{display:block;text-decoration:none;color:var(--ink);padding:8px 10px;border-radius:10px;
+ font-size:14.5px;line-height:1.3}
+.qres a:hover{background:#faf6ef}
+.qres a b{display:block;font-weight:700}
+.qres a span{display:block;font-size:12.5px;color:var(--muted)}
+.qres .none{font-size:14px;color:var(--muted);padding:8px 10px}
+body.searching #sbhead,body.searching .sidebar nav,body.searching .sbgroup,body.searching .sbfoot,
+body.searching .printall{display:none}
+
+/* ---------- главная: карточки вместо списка ---------- */
+.hub{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:0 0 18px}
+.hcard{display:block;text-decoration:none;color:var(--ink);border:2px solid var(--line);
+ border-radius:16px;padding:14px;background:#fffdfa}
+.hcard:hover{border-color:var(--pink)}
+.hcard .hi{font-size:26px;line-height:1;margin-bottom:8px;display:block}
+.hcard b{display:block;font-size:16px;margin-bottom:3px}
+.hcard span{display:block;font-size:13.5px;color:var(--muted);line-height:1.4}
+.hcard.a4{border-color:var(--c4);background:var(--c4bg)}
+.hcard.a5{border-color:var(--c5);background:var(--c5bg)}
+.hcard.a6{border-color:var(--c6);background:var(--c6bg)}
+.hcard.pk{border-color:var(--pink);background:var(--pinkbg)}
+.hsec{font-size:13px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;
+ color:var(--muted);margin:18px 0 8px}
+@media (max-width:700px){.hub{grid-template-columns:1fr}}
+
+/* ---------- календарь ---------- */
+.addrow{display:grid;grid-template-columns:1.3fr 1.1fr .8fr .8fr 1.1fr auto;gap:8px;margin:0 0 16px}
+.addrow input,.addrow select{border:2px solid var(--line);border-radius:10px;padding:9px 10px;
+ font-size:14.5px;font-family:inherit;color:var(--ink);background:#fffdfa;-webkit-appearance:none;min-width:0}
+.addrow input:focus,.addrow select:focus{outline:none;border-color:var(--c6)}
+.minib.add{background:var(--pink);border-color:var(--pink);color:#fff}
+.wk{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin:0 0 16px}
+.wkd{border:2px solid var(--line);border-radius:12px;background:#fffdfa;min-height:92px;padding:8px}
+.wkd h4{margin:0 0 6px;font-size:12px;text-transform:uppercase;letter-spacing:.4px;color:var(--muted)}
+.slot{background:var(--pinkbg);border-radius:9px;padding:6px 7px;margin:0 0 5px;font-size:13px;position:relative}
+.slot b{display:block;font-size:13.5px}
+.slot i{display:block;font-style:normal;color:var(--muted);font-size:12px}
+.slot .del{position:absolute;right:4px;top:3px;border:0;background:transparent;color:var(--muted);
+ cursor:pointer;font-size:15px;line-height:1;padding:0 3px}
+.bars{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;align-items:end;height:120px;margin:0 0 8px}
+.bar{display:flex;flex-direction:column;justify-content:flex-end;height:100%}
+.bar .b{background:var(--c4);border-radius:8px 8px 0 0;min-height:3px}
+.bar .v{text-align:center;font-size:12px;font-weight:700;margin-bottom:3px}
+.bar .l{text-align:center;font-size:11.5px;color:var(--muted);margin-top:4px}
+.kids{display:flex;flex-wrap:wrap;gap:8px}
+.kid{border:2px solid var(--line);border-radius:999px;padding:7px 14px;font-size:14px;background:#fffdfa}
+.kid b{color:var(--pink)}
+.empty{color:var(--muted);font-size:15px;padding:10px 0}
+@media (max-width:820px){
+  .addrow{grid-template-columns:1fr 1fr}
+  .wk{grid-template-columns:1fr}
+  .wkd{min-height:0}
+  .bars{grid-template-columns:repeat(7,1fr)}
+}
+
 /* ---------- блоки ---------- */
 section{background:var(--card);border-radius:var(--r);padding:20px;margin:0 0 18px;
  border:2px solid var(--line)}
@@ -478,7 +543,12 @@ li{margin:0 0 7px}
 <div class="scrim" id="scrim"></div>
 
 <aside class="sidebar" id="sidebar">
-  <div class="sbhead">Содержание</div>
+  <div class="sbsearch">
+    <input type="search" id="q" placeholder="Поиск по методичке" autocomplete="off">
+    <button class="qclr" id="qclr" aria-label="Очистить">×</button>
+  </div>
+  <div id="qres" class="qres"></div>
+  <div class="sbhead" id="sbhead">Содержание</div>
   <nav>
     <a href="#cover">📖 Титул и содержание</a>
     <a href="#author">👩‍🏫 О специалисте</a>
@@ -502,7 +572,6 @@ li{margin:0 0 7px}
     <a href="#blank">📝 Бланк домашнего задания</a>
     <a href="#color">🖍️ Раскраски</a>
     <a href="#write">✏️ Прописи и штриховка</a>
-    <a href="#books">📚 Пособия и тетради</a>
     <div class="sbgroup">Алфавит</div>
     <a href="#alphabet">🔠 Листы по всем буквам</a>
     <a href="#digits">🔢 Листы по цифрам</a>
@@ -537,6 +606,7 @@ li{margin:0 0 7px}
     <a href="#r2e">🔡 Русский · мягкий знак</a>
     <a href="#r2f">🧩 Русский · состав слова</a>
     <div class="sbgroup">Печать</div>
+    <a href="#schedule">📅 Календарь занятий</a>
     <a href="#print">🖨️ Выбрать листы и масштаб</a>
     <button class="printall" id="printall">🖨 Распечатать всё целиком</button>
   </nav>
@@ -563,9 +633,54 @@ li{margin:0 0 7px}
       <span>+998 90 981-84-48</span>
     </div>
   </div>
-  <h2 class="cvh">Содержание</h2>
-  <div class="tocg"><h3>Основное</h3><ol class="toc"><li><a href="#author">О специалисте</a></li><li><a href="#howto">Как пользоваться</a></li><li><a href="#matrix">Матрица: весь план</a></li><li><a href="#start">С чего начать</a></li><li><a href="#diag">Бланк диагностики</a></li><li><a href="#y4">4 года</a></li><li><a href="#y5">5 лет</a></li><li><a href="#y6">6 лет</a></li><li><a href="#stages">Этапы работы над звуком</a></li><li><a href="#lesson">Структура занятия</a></li><li><a href="#rules">Общие правила</a></li></ol></div><div class="tocg"><h3>Материалы для занятий</h3><ol class="toc"><li><a href="#artic">Артикуляционная гимнастика</a></li><li><a href="#speech">Речевой материал</a></li><li><a href="#games">Игры и задания</a></li><li><a href="#blank">Бланк домашнего задания</a></li><li><a href="#color">Раскраски</a></li><li><a href="#write">Прописи и штриховка</a></li><li><a href="#books">Пособия и тетради</a></li></ol></div><div class="tocg"><h3>Листы по буквам и цифрам</h3><ol class="toc"><li><a href="#alphabet">Алфавит — все буквы</a></li><li><a href="#cursive">Рукописный алфавит</a></li><li><a href="#digits">Цифры — все листы</a></li><li><a href="#dg0">Цифра 0</a></li><li><a href="#dg1">Цифра 1</a></li><li><a href="#dg2">Цифра 2</a></li><li><a href="#dg3">Цифра 3</a></li><li><a href="#dg4">Цифра 4</a></li><li><a href="#dg5">Цифра 5</a></li><li><a href="#dg6">Цифра 6</a></li><li><a href="#dg7">Цифра 7</a></li><li><a href="#dg8">Цифра 8</a></li><li><a href="#dg9">Цифра 9</a></li><li><a href="#al_a">Буква А</a></li><li><a href="#al_b">Буква Б</a></li><li><a href="#al_v">Буква В</a></li><li><a href="#al_g">Буква Г</a></li><li><a href="#al_d">Буква Д</a></li><li><a href="#al_e">Буква Е</a></li><li><a href="#al_yo">Буква Ё</a></li><li><a href="#al_zh">Буква Ж</a></li><li><a href="#al_z">Буква З</a></li><li><a href="#al_i">Буква И</a></li><li><a href="#al_j">Буква Й</a></li><li><a href="#al_k">Буква К</a></li><li><a href="#al_l">Буква Л</a></li><li><a href="#al_m">Буква М</a></li><li><a href="#al_n">Буква Н</a></li><li><a href="#al_o">Буква О</a></li><li><a href="#al_p">Буква П</a></li><li><a href="#al_r">Буква Р</a></li><li><a href="#al_s">Буква С</a></li><li><a href="#al_t">Буква Т</a></li><li><a href="#al_u">Буква У</a></li><li><a href="#al_f">Буква Ф</a></li><li><a href="#al_h">Буква Х</a></li><li><a href="#al_c">Буква Ц</a></li><li><a href="#al_ch">Буква Ч</a></li><li><a href="#al_sh">Буква Ш</a></li><li><a href="#al_shch">Буква Щ</a></li><li><a href="#al_hard">Буква Ъ</a></li><li><a href="#al_y">Буква Ы</a></li><li><a href="#al_soft">Буква Ь</a></li><li><a href="#al_ee">Буква Э</a></li><li><a href="#al_yu">Буква Ю</a></li><li><a href="#al_ya">Буква Я</a></li></ol></div><div class="tocg"><h3>Школа · 1 класс</h3><ol class="toc"><li><a href="#sch1">Что освоить за год</a></li><li><a href="#m1a">Математика · счёт до 10</a></li><li><a href="#m1b">Математика · до 20</a></li><li><a href="#m1d">Математика · числовой ряд</a></li><li><a href="#m1e">Математика · цепочки</a></li><li><a href="#m1c">Математика · задачи</a></li><li><a href="#m1f">Математика · фигуры и измерения</a></li><li><a href="#r1a">Русский · жи-ши, ча-ща, чу-щу</a></li><li><a href="#r1b">Русский · слоги и ударение</a></li><li><a href="#r1c">Русский · звуковые схемы</a></li><li><a href="#r1d">Русский · большая буква</a></li><li><a href="#r1e">Русский · границы предложения</a></li></ol></div><div class="tocg"><h3>Школа · 2 класс</h3><ol class="toc"><li><a href="#sch2">Что освоить за год</a></li><li><a href="#m2a">Математика · таблица умножения</a></li><li><a href="#m2d">Математика · деление</a></li><li><a href="#m2b">Математика · счёт до 100</a></li><li><a href="#m2e">Математика · столбиком</a></li><li><a href="#m2f">Математика · порядок действий</a></li><li><a href="#m2c">Математика · задачи в два действия</a></li><li><a href="#m2g">Математика · периметр и длина</a></li><li><a href="#m2h">Математика · часы и время</a></li><li><a href="#r2a">Русский · безударная гласная</a></li><li><a href="#r2b">Русский · парные согласные</a></li><li><a href="#r2c">Русский · словарные слова</a></li><li><a href="#r2d">Русский · части речи</a></li><li><a href="#r2e">Русский · разделительный ь</a></li><li><a href="#r2f">Русский · состав слова</a></li></ol></div>
-  <p class="small">Листы школьных заданий перегенерируются: на каждом есть кнопка «Новый вариант». Любой лист печатается отдельно, а на странице «Печать» можно выбрать несколько листов и уместить 1, 2 или 4 задания на один лист A4.</p>
+
+  <div class="hsec">С чего начать</div>
+  <div class="hub">
+    <a class="hcard " href="#howto"><span class="hi">🗺️</span><b>Как пользоваться</b><span>Три линии работы и порядок действий с любым ребёнком</span></a>
+    <a class="hcard pk" href="#diag"><span class="hi">📋</span><b>Диагностика</b><span>Бланк первого занятия: что проверить и что записать</span></a>
+  </div>
+
+  <div class="hsec">Дошкольники</div>
+  <div class="hub">
+    <a class="hcard a4" href="#y4"><span class="hi">4️⃣</span><b>4 года</b><span>Словарь и фраза, свистящие звуки</span></a>
+    <a class="hcard a5" href="#y5"><span class="hi">5️⃣</span><b>5 лет</b><span>Шипящие, Л и Р — основной возраст коррекции</span></a>
+    <a class="hcard a6" href="#y6"><span class="hi">6️⃣</span><b>6 лет</b><span>Звуковой анализ и подготовка к школе</span></a>
+    <a class="hcard " href="#matrix"><span class="hi">📊</span><b>Матрица</b><span>Весь план на одном экране: 3 возраста × 3 линии</span></a>
+  </div>
+
+  <div class="hsec">Материалы к занятию</div>
+  <div class="hub">
+    <a class="hcard " href="#artic"><span class="hi">👅</span><b>Артикуляционная гимнастика</b><span>Схемы положения языка по группам звуков</span></a>
+    <a class="hcard " href="#speech"><span class="hi">🔤</span><b>Речевой материал</b><span>Слоги, слова, чистоговорки и картинки</span></a>
+    <a class="hcard " href="#games"><span class="hi">🎲</span><b>Игры и задания</b><span>По возрастам: речь, словарь, мышление</span></a>
+    <a class="hcard " href="#stages"><span class="hi">🎯</span><b>Этапы работы над звуком</b><span>Пять этапов и критерии перехода</span></a>
+  </div>
+
+  <div class="hsec">Листы для печати</div>
+  <div class="hub">
+    <a class="hcard " href="#alphabet"><span class="hi">🔠</span><b>Алфавит</b><span>33 листа: печатные и рукописные прописи</span></a>
+    <a class="hcard " href="#digits"><span class="hi">🔢</span><b>Цифры</b><span>10 листов: обводка, счёт, состав числа</span></a>
+    <a class="hcard " href="#color"><span class="hi">🖍️</span><b>Раскраски</b><span>Картинки со словами на каждый звук</span></a>
+    <a class="hcard " href="#write"><span class="hi">✏️</span><b>Прописи и штриховка</b><span>Дорожки, штриховка, элементы букв</span></a>
+    <a class="hcard " href="#blank"><span class="hi">📝</span><b>Домашнее задание</b><span>Бланк на неделю с отметками родителя</span></a>
+    <a class="hcard " href="#cursive"><span class="hi">✒️</span><b>Рукописный алфавит</b><span>Как пишутся буквы от руки</span></a>
+  </div>
+
+  <div class="hsec">Школа</div>
+  <div class="hub">
+    <a class="hcard " href="#sch1"><span class="hi">🎒</span><b>1 класс</b><span>11 листов: математика и русский с генератором вариантов</span></a>
+    <a class="hcard " href="#sch2"><span class="hi">🎓</span><b>2 класс</b><span>15 листов: таблица умножения, задачи, правила</span></a>
+  </div>
+
+  <div class="hsec">Работа с родителями</div>
+  <div class="hub">
+    <a class="hcard pk" href="#schedule"><span class="hi">📅</span><b>Календарь занятий</b><span>Расписание детей и статистика по неделям</span></a>
+    <a class="hcard " href="#rules"><span class="hi">💗</span><b>Общие правила</b><span>Памятка, как заниматься дома</span></a>
+    <a class="hcard " href="#lesson"><span class="hi">⏱️</span><b>Структура занятия</b><span>Шесть блоков, 20–30 минут</span></a>
+    <a class="hcard " href="#print"><span class="hi">🖨️</span><b>Печать</b><span>Выбрать листы и уместить 1, 2 или 4 на лист A4</span></a>
+  </div>
+
+  <p class="small">Листы школьных заданий перегенерируются: на каждом есть кнопка «Новый вариант». Поиск по методичке — в левом меню.</p>
 </section>
 
 <section class="page author" id="author">
@@ -1218,40 +1333,7 @@ li{margin:0 0 7px}
   <button class="printbtn" data-print>🖨 Распечатать бланк</button>
 </section>
 
-<section class="page books" id="books">
-  <h2><span class="dot" style="background:var(--c5bg)">📚</span>Пособия и тетради</h2>
-  <p class="lead">То, по чему чаще всего работают логопеды и что можно порекомендовать родителям для занятий дома.</p>
 
-  <div class="mat">
-    <h3>Постановка и автоматизация звуков</h3>
-    <ul>
-      <li><b>Н. Э. Теремкова — альбомы для индивидуальной работы</b><span class="small"> Отдельные альбомы по группам звуков: свистящие [с сь з зь ц], шипящие [ш ж ч щ], соноры [л ль р рь]. Есть серии игровых карточек на автоматизацию и дифференциацию в словосочетаниях.</span></li>
-      <li><b>В. В. Коноваленко — домашние тетради для закрепления произношения</b><span class="small"> Тетради № 1–4 по группам звуков для детей 5–7 лет и отдельные сборники дидактического материала по автоматизации свистящих, шипящих, [л] и [р].</span></li>
-      <li><b>В. В. и С. В. Коноваленко — логопедические домашние задания для детей 5–7 лет</b><span class="small"> Готовые листы заданий, которые удобно отдавать родителям на неделю.</span></li>
-    </ul>
-  </div>
-
-  <div class="mat">
-    <h3>Словарь, грамматика, связная речь</h3>
-    <ul>
-      <li><b>Е. М. Косинова — грамматические тетради № 1–4</b><span class="small"> По темам: предлоги, приставочные глаголы, словообразование, согласование. Удобно брать по одной теме на период.</span></li>
-      <li><b>Е. М. Косинова — «Я учусь читать» для детей 6–7 лет</b><span class="small"> Звуковой и слоговой анализ, профилактика ошибок письма.</span></li>
-    </ul>
-  </div>
-
-  <div class="mat">
-    <h3>Умственное развитие и подготовка к школе</h3>
-    <ul>
-      <li><b>Е. В. Колесникова — «От А до Я», «От слова к звуку», «Предмет, слово, схема»</b><span class="small"> Звукобуквенный анализ и подготовка к чтению, по возрастам 4–5, 5–6 и 6–7 лет.</span></li>
-      <li><b>Е. В. Колесникова — «Я решаю логические задачи»</b><span class="small"> Логика и мышление для 5–7 лет.</span></li>
-      <li><b>Е. Ф. Бортникова — рабочие тетради дошкольника</b><span class="small"> Подготовка к письму, внимание, счёт. Недорогие тонкие тетради, удобно давать домой.</span></li>
-      <li><b>Д. Денисова, Ю. Дорожин — рабочие тетради «От рождения до школы»</b><span class="small"> Тонкие тетради по возрастам, подходят как дополнительный домашний материал.</span></li>
-    </ul>
-  </div>
-
-  <div class="tip">Не нужно покупать всё сразу. На одного ребёнка обычно хватает одного альбома на его группу звуков плюс одной тетради на грамматику или подготовку к школе.</div>
-  <button class="printbtn" data-print>🖨 Распечатать список</button>
-</section>
 
 <section class="page" id="color">
   <h2><span class="dot" style="background:var(--yellowbg)">🖍️</span>Раскраски</h2>
@@ -2039,6 +2121,42 @@ li{margin:0 0 7px}
   <div class="hw"><span>Выполнено дней: <b class="box"></b></span><span>Подпись родителя: <b class="ln"></b></span></div>
 </section>
 
+<section class="page" id="schedule">
+  <h2><span class="dot" style="background:var(--pinkbg)">📅</span>Календарь занятий</h2>
+  <p class="lead">Расписание детей на неделю. Данные сохраняются в этом браузере — ничего никуда не отправляется. Готовое расписание можно выгрузить файлом и открыть в Google Календаре или в календаре телефона.</p>
+
+  <div class="addrow">
+    <input id="shName" type="text" placeholder="Имя ребёнка">
+    <select id="shDay">
+      <option value="1">Понедельник</option><option value="2">Вторник</option>
+      <option value="3">Среда</option><option value="4">Четверг</option>
+      <option value="5">Пятница</option><option value="6">Суббота</option>
+      <option value="0">Воскресенье</option>
+    </select>
+    <input id="shTime" type="time" value="16:00">
+    <select id="shDur">
+      <option value="20">20 мин</option><option value="30" selected>30 мин</option>
+      <option value="45">45 мин</option><option value="60">60 мин</option>
+    </select>
+    <input id="shSound" type="text" placeholder="Звук в работе">
+    <button id="shAdd" class="minib add">Добавить</button>
+  </div>
+
+  <div id="shGrid"></div>
+
+  <h3>Нагрузка по дням</h3>
+  <div id="shChart"></div>
+
+  <h3>Дети</h3>
+  <div id="shKids"></div>
+
+  <div class="selbar" style="margin-top:16px">
+    <button class="minib" id="shIcs">📤 Выгрузить в календарь (.ics)</button>
+    <button class="minib" id="shClear">Очистить расписание</button>
+  </div>
+  <p class="small">Файл .ics добавляет занятия как еженедельно повторяющиеся события. В Google Календаре: Настройки → Импорт и экспорт → Импорт. На айфоне достаточно открыть файл.</p>
+</section>
+
   <div class="pager" id="pager"></div>
 </div>
 <script>
@@ -2228,7 +2346,7 @@ li{margin:0 0 7px}
 
     var titles={cover:'Титул и содержание',author:'О специалисте',diag:'Бланк диагностики',howto:'Как пользоваться',matrix:'Матрица',start:'С чего начать',
       y4:'4 года',y5:'5 лет',y6:'6 лет',stages:'Этапы работы над звуком',
-      lesson:'Структура занятия',rules:'Общие правила',artic:'Артикуляционная гимнастика',speech:'Речевой материал',games:'Игры и задания',blank:'Бланк домашнего задания',color:'Раскраски',write:'Прописи и штриховка',books:'Пособия и тетради',cursive:'Рукописный алфавит',digits:'Цифры — все листы',dg0:'Цифра 0',dg1:'Цифра 1',dg2:'Цифра 2',dg3:'Цифра 3',dg4:'Цифра 4',dg5:'Цифра 5',dg6:'Цифра 6',dg7:'Цифра 7',dg8:'Цифра 8',dg9:'Цифра 9',alphabet:'Алфавит — все буквы',al_a:'Буква А',al_b:'Буква Б',al_v:'Буква В',al_g:'Буква Г',al_d:'Буква Д',al_e:'Буква Е',al_yo:'Буква Ё',al_zh:'Буква Ж',al_z:'Буква З',al_i:'Буква И',al_j:'Буква Й',al_k:'Буква К',al_l:'Буква Л',al_m:'Буква М',al_n:'Буква Н',al_o:'Буква О',al_p:'Буква П',al_r:'Буква Р',al_s:'Буква С',al_t:'Буква Т',al_u:'Буква У',al_f:'Буква Ф',al_h:'Буква Х',al_c:'Буква Ц',al_ch:'Буква Ч',al_sh:'Буква Ш',al_shch:'Буква Щ',al_hard:'Буква Ъ',al_y:'Буква Ы',al_soft:'Буква Ь',al_ee:'Буква Э',al_yu:'Буква Ю',al_ya:'Буква Я',sch1:'1 класс — обзор',m1a:'Матем. 1 · до 10',m1b:'Матем. 1 · до 20',m1d:'Матем. 1 · числовой ряд',m1e:'Матем. 1 · цепочки',m1c:'Матем. 1 · задачи',m1f:'Матем. 1 · фигуры',r1a:'Русский 1 · жи-ши',r1b:'Русский 1 · слоги',r1c:'Русский 1 · схемы',r1d:'Русский 1 · большая буква',r1e:'Русский 1 · предложение',sch2:'2 класс — обзор',m2a:'Матем. 2 · умножение',m2d:'Матем. 2 · деление',m2b:'Матем. 2 · до 100',m2e:'Матем. 2 · столбиком',m2f:'Матем. 2 · порядок действий',m2c:'Матем. 2 · задачи',m2g:'Матем. 2 · периметр',m2h:'Матем. 2 · часы',r2a:'Русский 2 · безударная',r2b:'Русский 2 · парные',r2c:'Русский 2 · словарные',r2d:'Русский 2 · части речи',r2e:'Русский 2 · мягкий знак',r2f:'Русский 2 · состав слова',print:'Печать'};
+      lesson:'Структура занятия',rules:'Общие правила',artic:'Артикуляционная гимнастика',speech:'Речевой материал',games:'Игры и задания',blank:'Бланк домашнего задания',color:'Раскраски',write:'Прописи и штриховка',cursive:'Рукописный алфавит',schedule:'Календарь занятий',digits:'Цифры — все листы',dg0:'Цифра 0',dg1:'Цифра 1',dg2:'Цифра 2',dg3:'Цифра 3',dg4:'Цифра 4',dg5:'Цифра 5',dg6:'Цифра 6',dg7:'Цифра 7',dg8:'Цифра 8',dg9:'Цифра 9',alphabet:'Алфавит — все буквы',al_a:'Буква А',al_b:'Буква Б',al_v:'Буква В',al_g:'Буква Г',al_d:'Буква Д',al_e:'Буква Е',al_yo:'Буква Ё',al_zh:'Буква Ж',al_z:'Буква З',al_i:'Буква И',al_j:'Буква Й',al_k:'Буква К',al_l:'Буква Л',al_m:'Буква М',al_n:'Буква Н',al_o:'Буква О',al_p:'Буква П',al_r:'Буква Р',al_s:'Буква С',al_t:'Буква Т',al_u:'Буква У',al_f:'Буква Ф',al_h:'Буква Х',al_c:'Буква Ц',al_ch:'Буква Ч',al_sh:'Буква Ш',al_shch:'Буква Щ',al_hard:'Буква Ъ',al_y:'Буква Ы',al_soft:'Буква Ь',al_ee:'Буква Э',al_yu:'Буква Ю',al_ya:'Буква Я',sch1:'1 класс — обзор',m1a:'Матем. 1 · до 10',m1b:'Матем. 1 · до 20',m1d:'Матем. 1 · числовой ряд',m1e:'Матем. 1 · цепочки',m1c:'Матем. 1 · задачи',m1f:'Матем. 1 · фигуры',r1a:'Русский 1 · жи-ши',r1b:'Русский 1 · слоги',r1c:'Русский 1 · схемы',r1d:'Русский 1 · большая буква',r1e:'Русский 1 · предложение',sch2:'2 класс — обзор',m2a:'Матем. 2 · умножение',m2d:'Матем. 2 · деление',m2b:'Матем. 2 · до 100',m2e:'Матем. 2 · столбиком',m2f:'Матем. 2 · порядок действий',m2c:'Матем. 2 · задачи',m2g:'Матем. 2 · периметр',m2h:'Матем. 2 · часы',r2a:'Русский 2 · безударная',r2b:'Русский 2 · парные',r2c:'Русский 2 · словарные',r2d:'Русский 2 · части речи',r2e:'Русский 2 · мягкий знак',r2f:'Русский 2 · состав слова',print:'Печать'};
     var order=[];
     for(var i=0;i<pages.length;i++){order.push(pages[i].id);}
 
@@ -2297,8 +2415,8 @@ li{margin:0 0 7px}
       var listEl=document.getElementById('sellist');
       if(!listEl) return;
       var groups=[
-        ['Основное',['cover','author','howto','matrix','start','diag','y4','y5','y6','stages','lesson','rules']],
-        ['Материалы',['artic','speech','games','blank','books','color','write']],
+        ['Основное',['cover','author','howto','matrix','start','diag','schedule','y4','y5','y6','stages','lesson','rules']],
+        ['Материалы',['artic','speech','games','blank','color','write']],
         ['Листы по буквам',['cursive','digits','dg0','dg1','dg2','dg3','dg4','dg5','dg6','dg7','dg8','dg9','alphabet','al_a','al_b','al_v','al_g','al_d','al_e','al_yo','al_zh','al_z','al_i','al_j','al_k','al_l','al_m','al_n','al_o','al_p','al_r','al_s','al_t','al_u','al_f','al_h','al_c','al_ch','al_sh','al_shch','al_hard','al_y','al_soft','al_ee','al_yu','al_ya']],
         ['Школа · 1 класс',['sch1','m1a','m1b','m1d','m1e','m1c','m1f','r1a','r1b','r1c','r1d','r1e']],
         ['Школа · 2 класс',['sch2','m2a','m2d','m2b','m2e','m2f','m2c','m2g','m2h','r2a','r2b','r2c','r2d','r2e','r2f']]
@@ -2403,6 +2521,180 @@ li{margin:0 0 7px}
         window.__printPages(ids, sizeNow());
       });
       upd();
+    })();
+
+
+    /* ---------- поиск по методичке ---------- */
+    (function(){
+      var q=document.getElementById('q'), res=document.getElementById('qres'),
+          clr=document.getElementById('qclr'), wrap=q?q.parentNode:null;
+      if(!q) return;
+      var idx=[];
+      for(var i=0;i<pages.length;i++){
+        var p=pages[i], t=(titles[p.id]||p.id);
+        var h2=p.querySelector('h2'), lead=p.querySelector('.lead');
+        var hs=p.querySelectorAll('h3'), extra='';
+        for(var j=0;j<hs.length && j<12;j++){ extra+=' '+hs[j].textContent; }
+        var chant=p.querySelectorAll('.chant');
+        for(var j=0;j<chant.length && j<3;j++){ extra+=' '+chant[j].textContent; }
+        var htxt='';
+        if(h2){ var cl=h2.cloneNode(true); var dot=cl.querySelector('.dot'); if(dot) dot.parentNode.removeChild(dot);
+                htxt=cl.textContent; }
+        idx.push({id:p.id, title:t,
+          head:(htxt||t).replace(/\s+/g,' ').trim(),
+          sub:(lead?lead.textContent:'').replace(/\s+/g,' ').trim(),
+          hay:((t+' '+htxt+' '+(lead?lead.textContent:'')+extra)).toLowerCase()});
+      }
+      function render(list,term){
+        if(!list.length){ res.innerHTML='<div class="none">Ничего не найдено</div>'; return; }
+        var h='';
+        for(var i=0;i<list.length && i<14;i++){
+          var it=list[i], sub=it.sub.length>70?it.sub.slice(0,70)+'…':it.sub;
+          h+='<a href="#'+it.id+'"><b>'+it.head+'</b><span>'+sub+'</span></a>';
+        }
+        res.innerHTML=h;
+      }
+      function run(){
+        var term=q.value.trim().toLowerCase();
+        wrap.className='sbsearch'+(term?' has':'');
+        if(term.length<2){ body.className=body.className.replace(/\s*\bsearching\b/g,''); res.className='qres'; return; }
+        body.className=body.className.replace(/\s*\bsearching\b/g,'')+' searching';
+        res.className='qres on';
+        var words=term.split(/\s+/), stems=[];
+        for(var w=0;w<words.length;w++){
+          var x=words[w];
+          stems.push(x.length>4 ? x.slice(0, x.length-2) : x);   /* грубое отсечение окончания */
+        }
+        var out=[];
+        for(var i=0;i<idx.length;i++){
+          var ok=true, score=0, lt=idx[i].title.toLowerCase(), lh=idx[i].head.toLowerCase();
+          for(var w=0;w<stems.length;w++){
+            if(idx[i].hay.indexOf(stems[w])<0){ ok=false; break; }
+            if(lt.indexOf(stems[w])>=0) score+=10;
+            if(lh.indexOf(stems[w])>=0) score+=5;
+          }
+          if(ok){ idx[i].score=score; out.push(idx[i]); }
+        }
+        out.sort(function(a,b){ return b.score-a.score; });
+        render(out,term);
+      }
+      q.addEventListener('input',run);
+      clr.addEventListener('click',function(){ q.value=''; run(); q.focus(); });
+      res.addEventListener('click',function(e){
+        var t=e.target; while(t&&t.tagName!=='A'&&t!==res){t=t.parentNode;}
+        if(t&&t.tagName==='A'){ q.value=''; run(); if(window.innerWidth<1180&&window.__closeMenu) window.__closeMenu(); }
+      });
+    })();
+
+    /* ---------- календарь занятий ---------- */
+    (function(){
+      var grid=document.getElementById('shGrid'); if(!grid) return;
+      var KEY='logoped_schedule_v1';
+      var DAYS=['Воскресенье','Понедельник','Вторник','Среда','Четверг','Пятница','Суббота'];
+      var SHORT=['Вс','Пн','Вт','Ср','Чт','Пт','Сб'];
+      var ORDER=[1,2,3,4,5,6,0];
+      function load(){ try{ return JSON.parse(localStorage.getItem(KEY))||[]; }catch(e){ return []; } }
+      function save(v){ try{ localStorage.setItem(KEY, JSON.stringify(v)); }catch(e){} }
+      var data=load();
+
+      function draw(){
+        var h='<div class="wk">';
+        for(var i=0;i<7;i++){
+          var d=ORDER[i];
+          var items=data.filter(function(x){return x.day===d;})
+                        .sort(function(a,b){return a.time<b.time?-1:1;});
+          h+='<div class="wkd"><h4>'+SHORT[d]+'</h4>';
+          for(var j=0;j<items.length;j++){
+            var it=items[j];
+            h+='<div class="slot"><button class="del" data-id="'+it.id+'" aria-label="Удалить">×</button>'
+              +'<b>'+it.time+' · '+esc(it.name)+'</b><i>'+it.dur+' мин'
+              +(it.sound?' · звук '+esc(it.sound):'')+'</i></div>';
+          }
+          if(!items.length) h+='<div class="empty" style="font-size:13px">—</div>';
+          h+='</div>';
+        }
+        grid.innerHTML=h+'</div>';
+
+        var mx=1, cnt=[];
+        for(var i=0;i<7;i++){ var d=ORDER[i];
+          var n=data.filter(function(x){return x.day===d;}).length; cnt.push(n); if(n>mx) mx=n; }
+        var ch='<div class="bars">';
+        for(var i=0;i<7;i++){
+          ch+='<div class="bar"><div class="v">'+(cnt[i]||'')+'</div>'
+             +'<div class="b" style="height:'+Math.round(cnt[i]/mx*86)+'%"></div></div>';
+        }
+        ch+='</div><div class="bars" style="height:auto">';
+        for(var i=0;i<7;i++){ ch+='<div class="l" style="text-align:center;font-size:11.5px;color:var(--muted)">'+SHORT[ORDER[i]]+'</div>'; }
+        ch+='</div>';
+        var total=data.length, mins=0;
+        for(var i=0;i<data.length;i++) mins+=parseInt(data[i].dur,10)||0;
+        ch+='<p class="small">Всего в неделю: '+total+' занятий, '+Math.round(mins/60*10)/10+' часа.</p>';
+        document.getElementById('shChart').innerHTML = total? ch : '<div class="empty">Пока нет занятий</div>';
+
+        var kids={};
+        for(var i=0;i<data.length;i++){ kids[data[i].name]=(kids[data[i].name]||0)+1; }
+        var kh='<div class="kids">';
+        var names=Object.keys(kids);
+        for(var i=0;i<names.length;i++){ kh+='<div class="kid">'+esc(names[i])+' — <b>'+kids[names[i]]+'</b> в неделю</div>'; }
+        kh+='</div>';
+        document.getElementById('shKids').innerHTML = names.length? kh : '<div class="empty">Пока никого нет</div>';
+      }
+      function esc(x){ return String(x).replace(/[<>&"]/g,function(c){return {'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c];}); }
+
+      document.getElementById('shAdd').addEventListener('click',function(){
+        var n=document.getElementById('shName').value.trim();
+        if(!n){ alert('Впишите имя ребёнка'); return; }
+        data.push({id:'s'+Date.now()+Math.floor(Math.random()*999),
+          name:n, day:parseInt(document.getElementById('shDay').value,10),
+          time:document.getElementById('shTime').value||'16:00',
+          dur:document.getElementById('shDur').value,
+          sound:document.getElementById('shSound').value.trim()});
+        save(data); document.getElementById('shName').value='';
+        document.getElementById('shSound').value=''; draw();
+      });
+      grid.addEventListener('click',function(e){
+        var t=e.target;
+        if(t&&t.className==='del'){
+          var id=t.getAttribute('data-id');
+          data=data.filter(function(x){return x.id!==id;});
+          save(data); draw();
+        }
+      });
+      document.getElementById('shClear').addEventListener('click',function(){
+        if(!data.length) return;
+        if(confirm('Удалить всё расписание?')){ data=[]; save(data); draw(); }
+      });
+      document.getElementById('shIcs').addEventListener('click',function(){
+        if(!data.length){ alert('Расписание пустое'); return; }
+        var WD=['SU','MO','TU','WE','TH','FR','SA'];
+        var now=new Date(), lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//logoped//RU','CALSCALE:GREGORIAN'];
+        function p(n){ return (n<10?'0':'')+n; }
+        for(var i=0;i<data.length;i++){
+          var it=data[i];
+          var d=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+          var shift=(it.day - d.getDay() + 7)%7; d.setDate(d.getDate()+shift);
+          var hm=it.time.split(':'), sh=parseInt(hm[0],10), sm=parseInt(hm[1],10);
+          var st=new Date(d.getFullYear(),d.getMonth(),d.getDate(),sh,sm);
+          var en=new Date(st.getTime()+(parseInt(it.dur,10)||30)*60000);
+          function fmt(x){ return x.getFullYear()+p(x.getMonth()+1)+p(x.getDate())+'T'+p(x.getHours())+p(x.getMinutes())+'00'; }
+          lines.push('BEGIN:VEVENT','UID:'+it.id+'@logoped',
+            'DTSTAMP:'+fmt(now),'DTSTART:'+fmt(st),'DTEND:'+fmt(en),
+            'RRULE:FREQ=WEEKLY;BYDAY='+WD[it.day],
+            'SUMMARY:Логопед — '+it.name+(it.sound?' (звук '+it.sound+')':''),
+            'DESCRIPTION:Индивидуальное занятие, '+it.dur+' мин','END:VEVENT');
+        }
+        lines.push('END:VCALENDAR');
+        var text=lines.join('\r\n');
+        if(window.claude && window.claude.downloads && window.claude.downloads.save){
+          try{ window.claude.downloads.save({ filename:'zanyatiya.ics', mimeType:'text/calendar', content:text }); return; }catch(e){}
+        }
+        var blob=new Blob([text],{type:'text/calendar;charset=utf-8'});
+        var a=document.createElement('a');
+        a.href=URL.createObjectURL(blob); a.download='zanyatiya.ics';
+        document.body.appendChild(a); a.click();
+        setTimeout(function(){ document.body.removeChild(a); URL.revokeObjectURL(a.href); },500);
+      });
+      draw();
     })();
 
     var pa=document.getElementById('printall');
