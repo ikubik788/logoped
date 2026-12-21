@@ -516,6 +516,13 @@ body.previewing .cpage{box-shadow:0 4px 18px rgba(47,42,63,.18);outline:1px soli
 .pcol h2,.pcol h3{break-after:avoid;page-break-after:avoid}
 .pcol table{break-inside:auto}
 
+/* очень длинный раздел — печатается потоком на нескольких листах */
+.pflow{width:718px;background:#fff}
+body.printsel .pflow{page-break-after:always;break-after:page}
+body.printsel .pflow:last-child{page-break-after:auto;break-after:auto}
+body.previewing .pvstage .pflow{box-shadow:0 4px 18px rgba(47,42,63,.18);outline:1px solid #d9d2c6;margin:0 auto 18px;
+ background-image:repeating-linear-gradient(to bottom, transparent 0 1046px, #f0c9d6 1046px 1048px)}
+
 /* ---------- предпросмотр печати ---------- */
 .pvstage{display:none}
 .pvstage.show{display:block;transform-origin:top left}
@@ -2690,14 +2697,16 @@ li{margin:0 0 7px}
         stage.style.cssText='display:block;position:absolute;left:-10000px;top:0';
         document.querySelector('.wrap').appendChild(stage);
 
-        var sheets=[], per=cols*rows, sheet=null, bad=[];
+        var sheets=[], per=cols*rows, sheet=null, bad=[], inSheet=per;
         for(var i=0;i<sel.length;i++){
-          if(i%per===0){
+          if(inSheet>=per || !sheet){
+            inSheet=0;
             sheet=document.createElement('div');
             sheet.className='psheet';
             sheet.style.width=PW+'px'; sheet.style.height=PH+'px';
             stage.appendChild(sheet); sheets.push(sheet);
           }
+          inSheet++;
           var box=document.createElement('div');
           box.className='pbox';
           box.style.width=cellW+'px'; box.style.height=cellH+'px';
@@ -2705,7 +2714,22 @@ li{margin:0 0 7px}
           var col=blockOf(sel[i]);
           box.appendChild(col);
           var r=fitBlock(col, cellW, cellH, minK, colsFirst);
-          if(!r.ok) bad.push(titles[sel[i].id]||sel[i].id);
+          if(!r.ok){
+            if(size===1){
+              /* очень длинный раздел — печатаем его целиком, потоком на несколько листов A4 */
+              sheet.parentNode.removeChild(sheet);
+              sheets.pop();
+              var flow=document.createElement('div');
+              flow.className='pflow';
+              col.style.width=cellW+'px'; col.style.columnCount=''; col.style.columnGap='';
+              col.style.transform=''; col.style.webkitTransform='';
+              flow.appendChild(col);
+              stage.appendChild(flow);
+              sheet=null;
+            } else {
+              bad.push(titles[sel[i].id]||sel[i].id);
+            }
+          }
         }
         stage.style.cssText='';
         if(bad.length){
