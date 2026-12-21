@@ -532,6 +532,18 @@ svg.neigh{width:100%;max-width:330px;display:block;margin:0 0 14px}
 .poem{background:#fff;border-left:4px solid var(--pink,#e2648f);border-radius:0 10px 10px 0;
  padding:10px 14px;margin:0 0 14px;font-size:15.5px;line-height:1.7;color:#2f2a3f;font-style:italic}
 
+/* тексты для взрослых печатаются компактнее — их читают родители, а не дети */
+.pcol.dense{font-size:13.5px;line-height:1.45}
+.pcol.dense h2{font-size:19px;margin:0 0 6px}
+.pcol.dense h3{font-size:15px;margin:12px 0 6px}
+.pcol.dense p,.pcol.dense li{font-size:13.5px;line-height:1.45;margin:0 0 7px}
+.pcol.dense .lead{font-size:13.5px}
+.pcol.dense .dcard,.pcol.dense .mat,.pcol.dense .ccard{padding:8px 10px}
+.pcol.dense .dcard p,.pcol.dense .mat p{font-size:12.5px;margin:0 0 4px}
+.pcol.dense table{font-size:12.5px}
+.pcol.dense td,.pcol.dense th{padding:5px 7px}
+.pcol.dense .small{font-size:12px}
+
 /* блоки листа: номера считает CSS, чтобы при отключении блока нумерация не поехала */
 .sheet,.pcol{counter-reset:blk}
 .blk h3:before{counter-increment:blk;content:counter(blk)". "}
@@ -571,7 +583,7 @@ svg.neigh{width:100%;max-width:330px;display:block;margin:0 0 14px}
 
 /* две колонки «книгой»: ничего не разрывается посередине */
 .pcol{column-fill:balance}
-.pcol .crow,.pcol .ex,.pcol .task,.pcol .dcard,.pcol .ccard,.pcol .icard,.pcol .wkd,
+.pcol .blk,.pcol .crow,.pcol .ex,.pcol .task,.pcol .dcard,.pcol .ccard,.pcol .icard,.pcol .wkd,
 .pcol .pair,.pcol .sh,.pcol .clk,.pcol .colex,.pcol tr,.pcol .period,.pcol .mat,
 .pcol .bigrow,.pcol h2,.pcol h3{break-inside:avoid;page-break-inside:avoid}
 .pcol h2,.pcol h3{break-after:avoid;page-break-after:avoid}
@@ -766,7 +778,6 @@ li{margin:0 0 7px}
     <a class="a6" href="#y6">6 лет — подготовка к школе</a>
     <a class="sub6" href="#m6">↳ памятка родителям</a>
     <a href="#stages">🎯 Этапы работы над звуком</a>
-    <a href="#lesson">⏱️ Структура занятия</a>
     <a href="#rules">💗 Общие правила</a>
     <div class="sbgroup">Материалы для занятий</div>
     <a href="#artic">👅 Артикуляционная гимнастика</a>
@@ -872,14 +883,13 @@ li{margin:0 0 7px}
   <div class="hub">
     <a class="hcard pk" href="#schedule"><span class="hi">📅</span><b>Календарь занятий</b><span>Расписание детей и статистика по неделям</span></a>
     <a class="hcard " href="#rules"><span class="hi">💗</span><b>Общие правила</b><span>Памятка, как заниматься дома</span></a>
-    <a class="hcard " href="#lesson"><span class="hi">⏱️</span><b>Структура занятия</b><span>Шесть блоков, 20–30 минут</span></a>
     <a class="hcard " href="#print"><span class="hi">🖨️</span><b>Печать</b><span>Выбрать листы и уместить 1, 2 или 4 на лист A4</span></a>
   </div>
 
   <p class="small">Листы школьных заданий перегенерируются: на каждом есть кнопка «Новый вариант». Поиск по методичке — в левом меню.</p>
 </section>
 
-<section class="page author" id="author">
+<section class="page author" id="author" data-dense="1">
   <div class="aprofile">
     <div class="avatar">ШЮ</div>
     <div class="ainfo">
@@ -896,7 +906,7 @@ li{margin:0 0 7px}
   <p class="anote">Этот план составлен для родителей: он показывает, чем занимаются с ребёнком на занятиях и что нужно повторять дома. Пересылайте его тем, кому он может пригодиться.</p>
 </section>
 
-<section class="page" id="howto">
+<section class="page" id="howto" data-dense="1">
   <h2><span class="dot" style="background:var(--yellowbg)">🗺️</span>Как пользоваться</h2>
   <p class="lead">План отвечает на один вопрос: с чего начать и чем заниматься с ребёнком 4, 5 или 6 лет.</p>
   <p>По каждому возрасту работа идёт <b>по трём линиям одновременно</b> — звукопроизношение, всестороннее развитие речи и умственное развитие. Ни одну нельзя откладывать: чистый звук без словаря и фразы в речи не закрепляется, а речь не развивается в отрыве от внимания, памяти и мышления.</p>
@@ -910,7 +920,7 @@ li{margin:0 0 7px}
   <div class="tip"><b>Родителям:</b> достаточно прочитать блок своего возраста — таблицу, ЗУН и розовую памятку под ней.</div>
 </section>
 
-<section class="page" id="matrix">
+<section class="page" id="matrix" data-dense="1">
   <h2><span class="dot" style="background:var(--yellowbg)">📊</span>Матрица: весь план на одном экране</h2>
   <p class="lead">Три возраста × три линии работы. Подробности каждого возраста — на его странице.</p>
   <div class="mtx">
@@ -942,7 +952,7 @@ li{margin:0 0 7px}
   <div class="tip">Ребёнок может быть на разных уровнях по разным линиям: по звукам — на 4 годах, по словарю — на 6. Берите каждую линию по своему уровню, а не по возрасту в паспорте.</div>
 </section>
 
-<section class="page" id="start">
+<section class="page" id="start" data-dense="1">
   <h2><span class="dot" style="background:var(--c4bg)">🔍</span>С чего начать с новым ребёнком</h2>
   <p class="lead">Первые 1–2 занятия — обследование. Без него непонятно, какой возраст плана брать за основу: ребёнок 5 лет может быть на уровне 4 лет по звукам и на уровне 6 лет по словарю.</p>
   <div class="period">
@@ -961,7 +971,7 @@ li{margin:0 0 7px}
 </section>
 
 <!-- ======================= 4 ГОДА ======================= -->
-<section class="page" id="diag">
+<section class="page" id="diag" data-dense="1">
   <h2><span class="dot" style="background:var(--c4bg)">📋</span>Бланк первичной диагностики</h2>
   <p class="lead">Заполняется на первом занятии, повторно — через 3 месяца и в конце года.</p>
 
@@ -1010,7 +1020,7 @@ li{margin:0 0 7px}
   <div class="hw"><span>Логопед: <b class="ln"></b></span><span>Подпись родителя: <b class="ln"></b></span></div>
 </section>
 
-<section class="page age age4" id="y4">
+<section class="page age age4" id="y4" data-dense="1">
   <span class="badge">Возраст 1</span>
   <h2><span class="dot">4</span>4 года — становление речи</h2>
   <p class="lead">Главная задача — накопить словарь и запустить фразу. Шипящие и [р] в 4 года ещё норма отсутствия: ставить их рано, работаем над свистящими и готовим базу.</p>
@@ -1107,7 +1117,7 @@ li{margin:0 0 7px}
 </section>
 
 <!-- ======================= 5 ЛЕТ ======================= -->
-<section class="page age age5" id="y5">
+<section class="page age age5" id="y5" data-dense="1">
   <span class="badge">Возраст 2</span>
   <h2><span class="dot">5</span>5 лет — основной возраст коррекции</h2>
   <p class="lead">Самый продуктивный возраст для постановки звуков: артикуляция уже зрелая, а речевой стереотип ещё не закреплён. Если к 5 годам нет шипящих или [р] — это уже не возрастная норма, а работа.</p>
@@ -1204,7 +1214,7 @@ li{margin:0 0 7px}
 </section>
 
 <!-- ======================= 6 ЛЕТ ======================= -->
-<section class="page age age6" id="y6">
+<section class="page age age6" id="y6" data-dense="1">
   <span class="badge">Возраст 3</span>
   <h2><span class="dot">6</span>6 лет — подготовка к школе</h2>
   <p class="lead">Звуки доводятся до автоматизма, а центр тяжести смещается на звукобуквенный анализ и связную речь — то, без чего в школе появляются ошибки на письме.</p>
@@ -1293,7 +1303,7 @@ li{margin:0 0 7px}
 </section>
 
 <!-- ======================= ЭТАПЫ ======================= -->
-<section class="page" id="stages">
+<section class="page" id="stages" data-dense="1">
   <h2><span class="dot" style="background:var(--yellowbg)">🎯</span>Поэтапная работа над звуком</h2>
   <p class="lead">Схема одинакова для любого звука и любого возраста. Главное правило — не переходить на следующий этап, пока не выполнен критерий предыдущего.</p>
   <div class="steps">
@@ -1322,21 +1332,7 @@ li{margin:0 0 7px}
 </section>
 
 <!-- ======================= ЗАНЯТИЕ ======================= -->
-<section class="page" id="lesson">
-  <h2><span class="dot" style="background:var(--c4bg)">⏱️</span>Структура одного занятия</h2>
-  <p class="lead">20 минут в 4 года, 25–30 минут в 5–6 лет. Один и тот же порядок блоков каждый раз: ребёнок привыкает и меньше сопротивляется.</p>
-  <ol>
-    <li><b>Артикуляционная и дыхательная гимнастика</b> — 5 минут, перед зеркалом</li>
-    <li><b>Работа над звуком</b> — 8–10 минут, этап по схеме выше</li>
-    <li><b>Фонематический слух или звуковой анализ</b> — 3–5 минут</li>
-    <li><b>Словарь, грамматика или связная речь</b> — 5–7 минут, по своему возрасту</li>
-    <li><b>Мелкая моторика или игра на внимание</b> — 3–5 минут, закрывает занятие на хорошей ноте</li>
-    <li><b>Задание домой</b> — 1–2 минуты, проговорить с родителем при ребёнке</li>
-  </ol>
-  <div class="tip">Если ребёнок устал раньше времени — сократить блок 4, но не блок 2.</div>
-</section>
-
-<section class="page" id="rules">
+<section class="page" id="rules" data-dense="1">
   <h2><span class="dot" style="background:var(--pinkbg)">💗</span>Общие правила для всех возрастов</h2>
   <ul class="rules">
     <li>Заниматься дома каждый день по 10–15 минут. Регулярность важнее длительности.</li>
@@ -1352,7 +1348,7 @@ li{margin:0 0 7px}
   <p class="small" style="margin-top:14px">Сроки в плане ориентировочные. Темп зависит от ребёнка и регулярности занятий дома.</p>
 </section>
 
-<section class="page" id="artic">
+<section class="page" id="artic" data-dense="1">
   <h2><span class="dot" style="background:var(--pinkbg)">👅</span>Артикуляционная гимнастика</h2>
   <p class="lead">5–7 минут в начале каждого занятия, перед зеркалом. Каждое упражнение — 5–7 повторов или удержание позы на счёт до 5–7. Розовым на картинке показан язык.</p>
 
@@ -1375,7 +1371,7 @@ li{margin:0 0 7px}
   <div class="tip">Если поза не удаётся больше двух недель — не переходите к постановке, продолжайте подготовительный этап. Нижняя челюсть не должна помогать языку: придерживайте подбородок пальцем.</div>
 </section>
 
-<section class="page" id="speech">
+<section class="page" id="speech" data-dense="1">
   <h2><span class="dot" style="background:var(--c4bg)">🔤</span>Речевой материал для автоматизации</h2>
   <p class="lead">Порядок один для любого звука: слоги → слова → словосочетания → предложения → чистоговорки. На каждое занятие берём одну строчку, дома повторяем её же 10 минут в день.</p>
 
@@ -1444,7 +1440,7 @@ li{margin:0 0 7px}
   <button class="printbtn" data-print>🖨 Распечатать этот раздел</button>
 </section>
 
-<section class="page" id="games">
+<section class="page" id="games" data-dense="1">
   <h2><span class="dot" style="background:var(--c6bg)">🎲</span>Игры и задания по возрастам</h2>
   <p class="lead">Чем заполнять блоки «речь» и «ум» на занятии и дома. Всё играется без пособий — нужны только картинки, мяч и предметы под рукой.</p>
 
@@ -1491,7 +1487,7 @@ li{margin:0 0 7px}
   <button class="printbtn" data-print>🖨 Распечатать этот раздел</button>
 </section>
 
-<section class="page blank" id="blank">
+<section class="page blank" id="blank" data-dense="1">
   <h2><span class="dot" style="background:var(--yellowbg)">📝</span>Бланк домашнего задания</h2>
   <p class="lead">Распечатать и отдавать родителям на неделю. Ребёнок сам ставит галочку за выполненный день — это работает лучше, чем напоминания.</p>
 
@@ -2342,7 +2338,7 @@ li{margin:0 0 7px}
   </div><div class="blk" data-blk="scheme"><h3>Где спрятался звук [я]</h3><p class="small">Назови слово и закрась окошко: в начале, в середине или в конце слышится звук.</p><div class="posrow"><b>ЯБЛОКО</b><svg class="poss" viewBox="0 0 330 74" xmlns="http://www.w3.org/2000/svg"><rect x="10" y="8" width="96" height="36" rx="7" fill="#fff" stroke="#b9b2c6" stroke-width="2"/><text x="58" y="64" text-anchor="middle" font-size="15" font-family="Arial, Helvetica, sans-serif" fill="#776f8c">начало</text><rect x="117" y="8" width="96" height="36" rx="7" fill="#fff" stroke="#b9b2c6" stroke-width="2"/><text x="165" y="64" text-anchor="middle" font-size="15" font-family="Arial, Helvetica, sans-serif" fill="#776f8c">середина</text><rect x="224" y="8" width="96" height="36" rx="7" fill="#fff" stroke="#b9b2c6" stroke-width="2"/><text x="272" y="64" text-anchor="middle" font-size="15" font-family="Arial, Helvetica, sans-serif" fill="#776f8c">конец</text></svg></div><div class="posrow"><b>ЯЩИК</b><svg class="poss" viewBox="0 0 330 74" xmlns="http://www.w3.org/2000/svg"><rect x="10" y="8" width="96" height="36" rx="7" fill="#fff" stroke="#b9b2c6" stroke-width="2"/><text x="58" y="64" text-anchor="middle" font-size="15" font-family="Arial, Helvetica, sans-serif" fill="#776f8c">начало</text><rect x="117" y="8" width="96" height="36" rx="7" fill="#fff" stroke="#b9b2c6" stroke-width="2"/><text x="165" y="64" text-anchor="middle" font-size="15" font-family="Arial, Helvetica, sans-serif" fill="#776f8c">середина</text><rect x="224" y="8" width="96" height="36" rx="7" fill="#fff" stroke="#b9b2c6" stroke-width="2"/><text x="272" y="64" text-anchor="middle" font-size="15" font-family="Arial, Helvetica, sans-serif" fill="#776f8c">конец</text></svg></div><div class="posrow"><b>ЯКОРЬ</b><svg class="poss" viewBox="0 0 330 74" xmlns="http://www.w3.org/2000/svg"><rect x="10" y="8" width="96" height="36" rx="7" fill="#fff" stroke="#b9b2c6" stroke-width="2"/><text x="58" y="64" text-anchor="middle" font-size="15" font-family="Arial, Helvetica, sans-serif" fill="#776f8c">начало</text><rect x="117" y="8" width="96" height="36" rx="7" fill="#fff" stroke="#b9b2c6" stroke-width="2"/><text x="165" y="64" text-anchor="middle" font-size="15" font-family="Arial, Helvetica, sans-serif" fill="#776f8c">середина</text><rect x="224" y="8" width="96" height="36" rx="7" fill="#fff" stroke="#b9b2c6" stroke-width="2"/><text x="272" y="64" text-anchor="middle" font-size="15" font-family="Arial, Helvetica, sans-serif" fill="#776f8c">конец</text></svg></div></div><div class="blk" data-blk="poem"><h3>Выучи и повтори</h3><p class="poem">Яблоко в корзине ярко,<br>ягода на солнце жарко.</p></div><div class="blk" data-blk="hw"><div class="hw"><span class="stars">Закрась звёздочку за каждый день: <svg class="star" viewBox="0 0 24 24"><path d="M12 3 l2.6 6 6.4.6 -4.9 4.3 1.5 6.3 -5.6 -3.4 -5.6 3.4 1.5 -6.3 -4.9 -4.3 6.4 -.6 z" fill="none" stroke="#d9c88a" stroke-width="2" stroke-linejoin="round"/></svg><svg class="star" viewBox="0 0 24 24"><path d="M12 3 l2.6 6 6.4.6 -4.9 4.3 1.5 6.3 -5.6 -3.4 -5.6 3.4 1.5 -6.3 -4.9 -4.3 6.4 -.6 z" fill="none" stroke="#d9c88a" stroke-width="2" stroke-linejoin="round"/></svg><svg class="star" viewBox="0 0 24 24"><path d="M12 3 l2.6 6 6.4.6 -4.9 4.3 1.5 6.3 -5.6 -3.4 -5.6 3.4 1.5 -6.3 -4.9 -4.3 6.4 -.6 z" fill="none" stroke="#d9c88a" stroke-width="2" stroke-linejoin="round"/></svg><svg class="star" viewBox="0 0 24 24"><path d="M12 3 l2.6 6 6.4.6 -4.9 4.3 1.5 6.3 -5.6 -3.4 -5.6 3.4 1.5 -6.3 -4.9 -4.3 6.4 -.6 z" fill="none" stroke="#d9c88a" stroke-width="2" stroke-linejoin="round"/></svg><svg class="star" viewBox="0 0 24 24"><path d="M12 3 l2.6 6 6.4.6 -4.9 4.3 1.5 6.3 -5.6 -3.4 -5.6 3.4 1.5 -6.3 -4.9 -4.3 6.4 -.6 z" fill="none" stroke="#d9c88a" stroke-width="2" stroke-linejoin="round"/></svg><svg class="star" viewBox="0 0 24 24"><path d="M12 3 l2.6 6 6.4.6 -4.9 4.3 1.5 6.3 -5.6 -3.4 -5.6 3.4 1.5 -6.3 -4.9 -4.3 6.4 -.6 z" fill="none" stroke="#d9c88a" stroke-width="2" stroke-linejoin="round"/></svg><svg class="star" viewBox="0 0 24 24"><path d="M12 3 l2.6 6 6.4.6 -4.9 4.3 1.5 6.3 -5.6 -3.4 -5.6 3.4 1.5 -6.3 -4.9 -4.3 6.4 -.6 z" fill="none" stroke="#d9c88a" stroke-width="2" stroke-linejoin="round"/></svg></span><span>Подпись родителя: <b class="ln"></b></span></div>
 </div></section>
 
-<section class="page" id="schedule">
+<section class="page" id="schedule" data-dense="1">
   <h2><span class="dot" style="background:var(--pinkbg)">📅</span>Календарь занятий</h2>
   <p class="lead">Расписание детей на неделю. Данные сохраняются в этом браузере — ничего никуда не отправляется. Готовое расписание можно выгрузить файлом и открыть в Google Календаре или в календаре телефона.</p>
 
@@ -2567,7 +2563,7 @@ li{margin:0 0 7px}
 
     var titles={cover:'Титул и содержание',author:'О специалисте',diag:'Бланк диагностики',howto:'Как пользоваться',matrix:'Матрица',start:'С чего начать',
       y4:'4 года',y5:'5 лет',y6:'6 лет',stages:'Этапы работы над звуком',
-      lesson:'Структура занятия',rules:'Общие правила',artic:'Артикуляционная гимнастика',speech:'Речевой материал',games:'Игры и задания',blank:'Бланк домашнего задания',color:'Раскраски',write:'Прописи и штриховка',cursive:'Рукописный алфавит',schedule:'Календарь занятий',digits:'Цифры — все листы',dg0:'Цифра 0',dg1:'Цифра 1',dg2:'Цифра 2',dg3:'Цифра 3',dg4:'Цифра 4',dg5:'Цифра 5',dg6:'Цифра 6',dg7:'Цифра 7',dg8:'Цифра 8',dg9:'Цифра 9',alphabet:'Алфавит — все буквы',al_a:'Буква А',al_b:'Буква Б',al_v:'Буква В',al_g:'Буква Г',al_d:'Буква Д',al_e:'Буква Е',al_yo:'Буква Ё',al_zh:'Буква Ж',al_z:'Буква З',al_i:'Буква И',al_j:'Буква Й',al_k:'Буква К',al_l:'Буква Л',al_m:'Буква М',al_n:'Буква Н',al_o:'Буква О',al_p:'Буква П',al_r:'Буква Р',al_s:'Буква С',al_t:'Буква Т',al_u:'Буква У',al_f:'Буква Ф',al_h:'Буква Х',al_c:'Буква Ц',al_ch:'Буква Ч',al_sh:'Буква Ш',al_shch:'Буква Щ',al_hard:'Буква Ъ',al_y:'Буква Ы',al_soft:'Буква Ь',al_ee:'Буква Э',al_yu:'Буква Ю',al_ya:'Буква Я',sch1:'1 класс — обзор',m1a:'Матем. 1 · до 10',m1b:'Матем. 1 · до 20',m1d:'Матем. 1 · числовой ряд',m1e:'Матем. 1 · цепочки',m1c:'Матем. 1 · задачи',m1f:'Матем. 1 · фигуры',r1a:'Русский 1 · жи-ши',r1b:'Русский 1 · слоги',r1c:'Русский 1 · схемы',r1d:'Русский 1 · большая буква',r1e:'Русский 1 · предложение',sch2:'2 класс — обзор',m2a:'Матем. 2 · умножение',m2d:'Матем. 2 · деление',m2b:'Матем. 2 · до 100',m2e:'Матем. 2 · столбиком',m2f:'Матем. 2 · порядок действий',m2c:'Матем. 2 · задачи',m2g:'Матем. 2 · периметр',m2h:'Матем. 2 · часы',r2a:'Русский 2 · безударная',r2b:'Русский 2 · парные',r2c:'Русский 2 · словарные',r2d:'Русский 2 · части речи',r2e:'Русский 2 · мягкий знак',r2f:'Русский 2 · состав слова',print:'Печать'};
+      rules:'Общие правила',artic:'Артикуляционная гимнастика',speech:'Речевой материал',games:'Игры и задания',blank:'Бланк домашнего задания',color:'Раскраски',write:'Прописи и штриховка',cursive:'Рукописный алфавит',schedule:'Календарь занятий',digits:'Цифры — все листы',dg0:'Цифра 0',dg1:'Цифра 1',dg2:'Цифра 2',dg3:'Цифра 3',dg4:'Цифра 4',dg5:'Цифра 5',dg6:'Цифра 6',dg7:'Цифра 7',dg8:'Цифра 8',dg9:'Цифра 9',alphabet:'Алфавит — все буквы',al_a:'Буква А',al_b:'Буква Б',al_v:'Буква В',al_g:'Буква Г',al_d:'Буква Д',al_e:'Буква Е',al_yo:'Буква Ё',al_zh:'Буква Ж',al_z:'Буква З',al_i:'Буква И',al_j:'Буква Й',al_k:'Буква К',al_l:'Буква Л',al_m:'Буква М',al_n:'Буква Н',al_o:'Буква О',al_p:'Буква П',al_r:'Буква Р',al_s:'Буква С',al_t:'Буква Т',al_u:'Буква У',al_f:'Буква Ф',al_h:'Буква Х',al_c:'Буква Ц',al_ch:'Буква Ч',al_sh:'Буква Ш',al_shch:'Буква Щ',al_hard:'Буква Ъ',al_y:'Буква Ы',al_soft:'Буква Ь',al_ee:'Буква Э',al_yu:'Буква Ю',al_ya:'Буква Я',sch1:'1 класс — обзор',m1a:'Матем. 1 · до 10',m1b:'Матем. 1 · до 20',m1d:'Матем. 1 · числовой ряд',m1e:'Матем. 1 · цепочки',m1c:'Матем. 1 · задачи',m1f:'Матем. 1 · фигуры',r1a:'Русский 1 · жи-ши',r1b:'Русский 1 · слоги',r1c:'Русский 1 · схемы',r1d:'Русский 1 · большая буква',r1e:'Русский 1 · предложение',sch2:'2 класс — обзор',m2a:'Матем. 2 · умножение',m2d:'Матем. 2 · деление',m2b:'Матем. 2 · до 100',m2e:'Матем. 2 · столбиком',m2f:'Матем. 2 · порядок действий',m2c:'Матем. 2 · задачи',m2g:'Матем. 2 · периметр',m2h:'Матем. 2 · часы',r2a:'Русский 2 · безударная',r2b:'Русский 2 · парные',r2c:'Русский 2 · словарные',r2d:'Русский 2 · части речи',r2e:'Русский 2 · мягкий знак',r2f:'Русский 2 · состав слова',print:'Печать'};
     var order=[];
     for(var i=0;i<pages.length;i++){order.push(pages[i].id);}
 
@@ -2639,7 +2635,7 @@ li{margin:0 0 7px}
       var listEl=document.getElementById('sellist');
       if(!listEl) return;
       var groups=[
-        ['Основное',['start','diag','y4','y5','y6','stages','lesson','rules']],
+        ['Основное',['start','diag','y4','y5','y6','stages','rules']],
         ['Материалы',['artic','speech','games','blank','color','write']],
         ['Листы по буквам',['cursive','digits','dg0','dg1','dg2','dg3','dg4','dg5','dg6','dg7','dg8','dg9','alphabet','al_a','al_b','al_v','al_g','al_d','al_e','al_yo','al_zh','al_z','al_i','al_j','al_k','al_l','al_m','al_n','al_o','al_p','al_r','al_s','al_t','al_u','al_f','al_h','al_c','al_ch','al_sh','al_shch','al_hard','al_y','al_soft','al_ee','al_yu','al_ya']],
         ['Школа · 1 класс',['sch1','m1a','m1b','m1d','m1e','m1c','m1f','r1a','r1b','r1c','r1d','r1e']],
@@ -2736,6 +2732,7 @@ li{margin:0 0 7px}
           rows[i].parentNode.replaceChild(cr, rows[i]);
         }
         c.className='pcol';
+        if(p.getAttribute('data-dense')) c.setAttribute('data-dense','1');
         c.style.cssText='';
         return c;
       }
@@ -2762,6 +2759,7 @@ li{margin:0 0 7px}
         var rows=c.querySelectorAll('svg.wr');
         for(var i=0;i<rows.length;i++) rows[i].parentNode.replaceChild(compactRow(rows[i]), rows[i]);
         c.className='pcol';
+        if(p.getAttribute('data-dense')) c.setAttribute('data-dense','1');
         c.style.cssText='';
         return c;
       }
@@ -2801,7 +2799,7 @@ li{margin:0 0 7px}
         return v==='m'?' sz-m':(v==='s'?' sz-s':'');
       }
       function fitBlock(col, cellW, cellH, minK, colsFirst){
-        var baseCls = ((cellW<660) ? 'pcol narrow' : 'pcol') + rowSize();
+        var baseCls = ((cellW<660) ? 'pcol narrow' : 'pcol') + rowSize() + (col.getAttribute('data-dense')?' dense':'');
         col.className=baseCls;
         col.style.width=cellW+'px';
         col.style.columnCount=''; col.style.transform=''; col.style.webkitTransform='';
