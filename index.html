@@ -3560,10 +3560,13 @@ li{margin:0 0 7px}
         var htxt='';
         if(h2){ var cl=h2.cloneNode(true); var dot=cl.querySelector('.dot'); if(dot) dot.parentNode.removeChild(dot);
                 htxt=cl.textContent; }
+        /* в поиск идёт весь текст раздела, а не только заголовки */
+        var full=(p.textContent||'').replace(/\s+/g,' ').slice(0,4000);
         idx.push({id:p.id, title:t,
           head:(htxt||t).replace(/\s+/g,' ').trim(),
           sub:(lead?lead.textContent:'').replace(/\s+/g,' ').trim(),
-          hay:((t+' '+htxt+' '+(lead?lead.textContent:'')+extra)).toLowerCase()});
+          strong:((t+' '+htxt+' '+(lead?lead.textContent:'')+extra)).toLowerCase(),
+          hay:((t+' '+htxt+' '+extra+' '+full)).toLowerCase()});
       }
       function render(list,term){
         if(!list.length){ res.innerHTML='<div class="none">Ничего не найдено</div>'; return; }
@@ -3592,6 +3595,7 @@ li{margin:0 0 7px}
             if(idx[i].hay.indexOf(stems[w])<0){ ok=false; break; }
             if(lt.indexOf(stems[w])>=0) score+=10;
             if(lh.indexOf(stems[w])>=0) score+=5;
+            if(idx[i].strong && idx[i].strong.indexOf(stems[w])>=0) score+=3;
           }
           if(ok){ idx[i].score=score; out.push(idx[i]); }
         }
