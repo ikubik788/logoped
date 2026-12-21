@@ -535,6 +535,7 @@ svg.neigh{width:100%;max-width:330px;display:block;margin:0 0 14px}
 /* листы, разложенные потоком в две колонки */
 .psheet.paged{background:#fff;overflow:hidden}
 .pagedcol{counter-reset:blk}
+.pagedcol *{max-width:100%}
 .pagedcol>h2{column-span:all}
 .pagedcol>.lead{column-span:all}
 
@@ -2893,7 +2894,7 @@ li{margin:0 0 7px}
           p.className='psheet paged';
           p.style.width=PW+'px'; p.style.height=PH+'px';
           var inner=document.createElement('div');
-          inner.className='pcol pagedcol'+rowSize()+dense;
+          inner.className='pcol narrow pagedcol'+rowSize()+dense;
           inner.style.cssText='width:'+PW+'px;height:'+PH+'px;column-count:2;column-gap:18px;'
                              +'column-fill:auto;overflow:hidden';
           p.appendChild(inner);
