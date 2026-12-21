@@ -2977,6 +2977,8 @@ li{margin:0 0 7px}
       }
 
       window.__makePdf=function(ids,size){
+        var approx=Math.ceil(ids.length/(size===4?4:(size===2?2:1)));
+        if(approx>25 && !confirm('Получится примерно '+approx+' страниц, файл около '+Math.round(approx*0.28)+' МБ.\nСобирать PDF? Это займёт около '+Math.ceil(approx*0.5)+' секунд.')) return;
         loadPdfLibs().then(function(){
           if(!startJob(ids,size)){ waitBox(false); return; }
           var pages=[].slice.call(JOB.stage.querySelectorAll('.psheet,.pflow'));
@@ -2996,8 +2998,13 @@ li{margin:0 0 7px}
             }
             waitBox(true,'Готовлю PDF…','лист '+(i+1)+' из '+pages.length);
             var el=pages[i];
-            htmlToImage.toPng(el,{pixelRatio:2,backgroundColor:'#ffffff',
-                                  width:el.offsetWidth,height:el.offsetHeight})
+            var opts={pixelRatio:2,backgroundColor:'#ffffff',width:el.offsetWidth,height:el.offsetHeight};
+            var ready=(document.fonts&&document.fonts.ready)?document.fonts.ready:Promise.resolve();
+            ready.then(function(){
+              /* первый вызов иногда возвращает лист без шрифтов — прогреваем */
+              return (i===0) ? htmlToImage.toPng(el,opts).then(function(){ return htmlToImage.toPng(el,opts); })
+                             : htmlToImage.toPng(el,opts);
+            })
             .then(function(dataUrl){
               return new Promise(function(res,rej){
                 var im=new Image();
