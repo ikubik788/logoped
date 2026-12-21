@@ -271,6 +271,7 @@ table.sl td.w{width:38%;font-weight:600}
   header,.sidebar,.burger,.scrim,.backb,.pager,.printbtn,.regen{display:none !important}
   body{padding-left:0 !important;background:#fff}
   .wrap{padding:0 !important;max-width:none}
+  body.printsel .pvstage{display:block !important}
   body.js.printsel .page:not(.sel){display:none !important}
   body.printsel .page{display:none !important}
   body.printsel .page.sel{display:block !important;border:0;padding:0;margin:0;background:#fff}
@@ -484,6 +485,16 @@ body.previewing .bubble,body.previewing .pager{display:none !important}
 .pcol .crow{margin:0 0 2px}
 .cwords{font-size:12px;margin:6px 0 0;color:#2f2a3f}
 
+/* водяной штамп владельца */
+.psheet,.cpage{position:relative}
+.psheet:after,.cpage:after{content:"ШЕРМАТОВА ЮЛДУЗ\A +998 90 981-84-48";white-space:pre;
+ position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;
+ font-size:11px;line-height:1.9;letter-spacing:4px;color:#2f2a3f;opacity:.17;
+ pointer-events:none;font-weight:700}
+.cpage{background:#fff;overflow:hidden;page-break-after:always;break-after:page}
+.cpage:last-child{page-break-after:auto;break-after:auto}
+body.previewing .cpage{box-shadow:0 4px 18px rgba(47,42,63,.18);outline:1px solid #d9d2c6;margin:0 0 18px}
+
 /* ---------- предпросмотр печати ---------- */
 .pvstage{display:none}
 .pvstage.show{display:block;transform-origin:top left}
@@ -496,9 +507,7 @@ body.previewing .psheet{display:flex;flex-wrap:wrap;align-items:flex-start;backg
  box-shadow:0 4px 18px rgba(47,42,63,.18);margin:0 0 18px;overflow:hidden;
  outline:1px solid #d9d2c6;position:relative}
 body.previewing .pbox{overflow:hidden;flex:0 0 auto}
-body.previewing .pvstage.compact .compose{display:block;background:#fff;width:718px;padding:0;
- box-shadow:0 4px 18px rgba(47,42,63,.18);outline:1px solid #d9d2c6;
- background-image:repeating-linear-gradient(to bottom, transparent 0 1046px, #e8b4c4 1046px 1048px)}
+
 .prbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .bigprint.ghostb{background:#fff;color:var(--pink)}
 body.previewing .backb,body.previewing .burger{display:none}
@@ -2645,37 +2654,38 @@ li{margin:0 0 7px}
         return {stage:stage, sheets:sheets, orig:orig, land:land, PW:PW, PH:PH, size:size, compact:false, ids:ids};
       }
 
-      /* компактный режим: только строки прописей подряд */
+      /* компактный режим: только строки прописей, разложенные по листам A4 */
       function buildCompact(ids){
-        var host=document.createElement('div');
-        host.className='compose';
-        var any=false;
-        for(var i=0;i<ids.length;i++){
-          var p=document.getElementById(ids[i]); if(!p) continue;
-          var rows=p.querySelectorAll('svg.wr');
-          if(!rows.length) continue;
-          any=true;
-          var ttl=document.createElement('div');
-          ttl.className='ctitle'; ttl.innerHTML=(titles[p.id]||p.id);
-          host.appendChild(ttl);
-          for(var r=0;r<rows.length;r++){
-            var src=rows[r].cloneNode(true);
-            var bg=src.querySelector('rect'); if(bg) bg.parentNode.removeChild(bg);
-            var labels=src.querySelectorAll('text[font-size="12"]');
-            for(var L=0;L<labels.length;L++){ labels[L].parentNode.removeChild(labels[L]); }
-            var box=document.createElement('div');
-            box.className='crow';
-            box.innerHTML='<svg viewBox="0 0 600 70" xmlns="http://www.w3.org/2000/svg">'
-                         +'<g transform="translate(0,-25)">'+src.innerHTML+'</g></svg>';
-            host.appendChild(box);
-          }
-        }
-        if(!any) return null;
+        var PH=1047, PW=718;
         var stage=document.createElement('div');
         stage.className='pvstage compact';
-        stage.appendChild(host);
         document.querySelector('.wrap').appendChild(stage);
-        return {stage:stage, sheets:[], orig:[], land:false, PW:718, PH:1047, size:'c', compact:true, ids:ids};
+
+        function newPage(){
+          var pg=document.createElement('div');
+          pg.className='cpage';
+          pg.style.width=PW+'px'; pg.style.height=PH+'px';
+          stage.appendChild(pg); return pg;
+        }
+        var page=newPage(), any=false, items=[];
+        for(var i=0;i<ids.length;i++){
+          var p=document.getElementById(ids[i]); if(!p) continue;
+          var rows=p.querySelectorAll('svg.wr'); if(!rows.length) continue;
+          any=true;
+          var t=document.createElement('div'); t.className='ctitle'; t.innerHTML=(titles[p.id]||p.id);
+          items.push(t);
+          for(var r=0;r<rows.length;r++) items.push(compactRow(rows[r]));
+        }
+        if(!any){ if(stage.parentNode) stage.parentNode.removeChild(stage); return null; }
+        for(var i=0;i<items.length;i++){
+          page.appendChild(items[i]);
+          if(page.scrollHeight>PH-14){
+            page.removeChild(items[i]);
+            page=newPage();
+            page.appendChild(items[i]);
+          }
+        }
+        return {stage:stage, sheets:[], orig:[], land:false, PW:PW, PH:PH, size:'c', compact:true, ids:ids};
       }
 
       function endJob(){
