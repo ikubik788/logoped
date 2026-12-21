@@ -2667,7 +2667,7 @@ li{margin:0 0 7px}
         function newPage(){
           var pg=document.createElement('div');
           pg.className='cpage';
-          pg.style.width=PW+'px'; pg.style.height=PH+'px';
+          pg.style.width=PW+'px';          /* высоту ставим в конце, иначе переполнение не поймать */
           stage.appendChild(pg); return pg;
         }
         var page=newPage(), any=false, items=[];
@@ -2682,12 +2682,14 @@ li{margin:0 0 7px}
         if(!any){ if(stage.parentNode) stage.parentNode.removeChild(stage); return null; }
         for(var i=0;i<items.length;i++){
           page.appendChild(items[i]);
-          if(page.scrollHeight>PH-14){
+          if(page.offsetHeight>PH-16 && page.children.length>1){
             page.removeChild(items[i]);
             page=newPage();
             page.appendChild(items[i]);
           }
         }
+        var pgs=stage.querySelectorAll('.cpage');
+        for(var i=0;i<pgs.length;i++){ pgs[i].style.height=PH+'px'; }
         stage.style.cssText='';
         return {stage:stage, sheets:[], orig:[], land:false, PW:PW, PH:PH, size:'c', compact:true, ids:ids};
       }
