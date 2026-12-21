@@ -516,6 +516,16 @@ body.previewing .cpage{box-shadow:0 4px 18px rgba(47,42,63,.18);outline:1px soli
 .pcol h2,.pcol h3{break-after:avoid;page-break-after:avoid}
 .pcol table{break-inside:auto}
 
+/* узкая колонка книжной раскладки — сетки перестраиваются, как на телефоне */
+.pcol.narrow .exg,.pcol.narrow .exg.g3,.pcol.narrow .exg.g4,.pcol.narrow .sostavg,
+.pcol.narrow .dgrid,.pcol.narrow .dgrid.side,.pcol.narrow .cgrid,.pcol.narrow .hgrid,
+.pcol.narrow .clkg,.pcol.narrow .shg,.pcol.narrow .colg,.pcol.narrow .two3{grid-template-columns:repeat(2,1fr)!important}
+.pcol.narrow .exg.g2,.pcol.narrow .hub{grid-template-columns:1fr!important}
+.pcol.narrow .igrid,.pcol.narrow .cugrid{grid-template-columns:repeat(3,1fr)!important}
+.pcol.narrow .cntg,.pcol.narrow .tiles,.pcol.narrow .wk,.pcol.narrow .bars{grid-template-columns:repeat(5,1fr)!important}
+.pcol.narrow table{font-size:13px}
+.pcol.narrow .lead{font-size:14px}
+
 /* очень длинный раздел — печатается потоком на нескольких листах */
 .pflow{width:718px;background:#fff}
 body.printsel .pflow{page-break-after:always;break-after:page}
@@ -2663,6 +2673,7 @@ li{margin:0 0 7px}
           return {ok:true, k:1, used:'одна колонка'};
         }
 
+        col.className='pcol narrow';
         col.style.columnCount='2'; col.style.columnGap='16px';
         var h2=col.offsetHeight;
 
@@ -2672,7 +2683,7 @@ li{margin:0 0 7px}
 
         var k;
         if(useCols){ k=k2; }
-        else { col.style.columnCount=''; col.style.columnGap=''; k=k1; }
+        else { col.className='pcol'; col.style.columnCount=''; col.style.columnGap=''; k=k1; }
         if(k<minK) return {ok:false, k:k, used:useCols?'две колонки':'одна колонка'};
         if(k<1){
           col.style.transformOrigin='top center';
@@ -2721,6 +2732,7 @@ li{margin:0 0 7px}
               sheets.pop();
               var flow=document.createElement('div');
               flow.className='pflow';
+              col.className='pcol';
               col.style.width=cellW+'px'; col.style.columnCount=''; col.style.columnGap='';
               col.style.transform=''; col.style.webkitTransform='';
               flow.appendChild(col);
