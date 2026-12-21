@@ -2192,8 +2192,8 @@ li{margin:0 0 7px}
   };
   document.addEventListener('click',function(e){
     var t=e.target;
-    while(t&&t!==document.body&&!(t.getAttribute&&t.getAttribute('data-regen')!==null)){t=t.parentNode;}
-    if(t&&t.getAttribute&&t.getAttribute('data-regen')!==null){
+    while(t&&t!==document.body&&!(t.hasAttribute&&t.hasAttribute('data-regen'))){t=t.parentNode;}
+    if(t&&t.hasAttribute&&t.hasAttribute('data-regen')){
       var host=t.parentNode;
       while(host&&String(host.className).indexOf('page')<0){host=host.parentNode;}
       if(host) window.__fill(host);
@@ -2284,8 +2284,8 @@ li{margin:0 0 7px}
 
     document.addEventListener('click',function(e){
       var t=e.target;
-      while(t&&t!==document.body&&!(t.getAttribute&&t.getAttribute('data-print'))){t=t.parentNode;}
-      if(t&&t.getAttribute&&t.getAttribute('data-print')!==null&&t.tagName==='BUTTON'){
+      while(t&&t!==document.body&&!(t.hasAttribute&&t.hasAttribute('data-print'))){t=t.parentNode;}
+      if(t&&t.hasAttribute&&t.hasAttribute('data-print')){
         var host=t.parentNode;
         while(host&&host.className.indexOf('page')<0){host=host.parentNode;}
         if(host&&window.__printPages){window.__printPages([host.id],1);} else {window.print();}
