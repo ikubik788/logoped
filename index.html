@@ -280,7 +280,7 @@ table.sl td.w{width:38%;font-weight:600}
   .szpick,.selbar,.sellist,.bigprint,.selgrp{display:none !important}
 }
 body.measure .page{display:block !important;position:absolute !important;left:-10000px !important;
- top:0 !important;width:718px !important}
+ top:0 !important}
 
 .regen{border:2px solid var(--c6);background:var(--c6bg);color:#4e3fa8;border-radius:999px;
  padding:9px 16px;font-size:14.5px;font-weight:700;cursor:pointer;font-family:inherit;margin:0 0 14px}
@@ -2456,7 +2456,7 @@ li{margin:0 0 7px}
       var listEl=document.getElementById('sellist');
       if(!listEl) return;
       var groups=[
-        ['Основное',['cover','author','howto','matrix','start','diag','schedule','y4','y5','y6','stages','lesson','rules']],
+        ['Основное',['start','diag','y4','y5','y6','stages','lesson','rules']],
         ['Материалы',['artic','speech','games','blank','color','write']],
         ['Листы по буквам',['cursive','digits','dg0','dg1','dg2','dg3','dg4','dg5','dg6','dg7','dg8','dg9','alphabet','al_a','al_b','al_v','al_g','al_d','al_e','al_yo','al_zh','al_z','al_i','al_j','al_k','al_l','al_m','al_n','al_o','al_p','al_r','al_s','al_t','al_u','al_f','al_h','al_c','al_ch','al_sh','al_shch','al_hard','al_y','al_soft','al_ee','al_yu','al_ya']],
         ['Школа · 1 класс',['sch1','m1a','m1b','m1d','m1e','m1c','m1f','r1a','r1b','r1c','r1d','r1e']],
@@ -2560,9 +2560,20 @@ li{margin:0 0 7px}
         for(var i=0;i<ids.length;i++){var el=document.getElementById(ids[i]); if(el) sel.push(el);}
         if(!sel.length) return;
 
+        /* подбираем ширину вёрстки так, чтобы лист заполнил ячейку и по ширине, и по высоте */
         body.className+=' measure';
-        var hs=[];
-        for(var i=0;i<sel.length;i++){ hs.push(sel[i].offsetHeight || 1000); }
+        var fit=[];
+        for(var i=0;i<sel.length;i++){
+          var el=sel[i], lo=0.30, hi=1.0, best=0.30;
+          for(var it=0; it<7; it++){
+            var sc=(lo+hi)/2;
+            el.style.width=Math.round(cellW/sc)+'px';
+            var h=el.offsetHeight||1000;
+            if(h*sc<=cellH){ best=sc; lo=sc; } else { hi=sc; }
+          }
+          el.style.width='';
+          fit.push(best);
+        }
         body.className=body.className.replace(/\s*\bmeasure\b/g,'');
 
         var sheets=[], boxes=[], per=cols*rows, sheet=null;
@@ -2573,16 +2584,15 @@ li{margin:0 0 7px}
             sel[i].parentNode.insertBefore(sheet, sel[i]);
             sheets.push(sheet);
           }
-          var el=sel[i];
+          var el=sel[i], k=fit[i];
           el.className+=' sel';
-          var k=Math.min(cellW/718, cellH/(hs[i]||1000));
           var box=document.createElement('div');
           box.className='pbox';
           box.style.width=cellW+'px';
           box.style.height=cellH+'px';
           sheet.appendChild(box);
           box.appendChild(el);
-          el.style.width='718px';
+          el.style.width=Math.round(cellW/k)+'px';
           el.style.transformOrigin='top left';
           el.style.transform='scale('+k+')';
           el.style.webkitTransform='scale('+k+')';
