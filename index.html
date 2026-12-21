@@ -2960,7 +2960,7 @@ li{margin:0 0 7px}
             document.head.appendChild(sc);
           });
         }
-        PDFLIBS=one('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js')
+        PDFLIBS=one('https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js')
           .then(function(){ return one('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'); })
           .catch(function(e){ PDFLIBS=null; throw e; });
         return PDFLIBS;
@@ -2996,8 +2996,23 @@ li{margin:0 0 7px}
             }
             waitBox(true,'Готовлю PDF…','лист '+(i+1)+' из '+pages.length);
             var el=pages[i];
-            html2canvas(el,{scale:2,backgroundColor:'#ffffff',logging:false,useCORS:true,
-                            windowWidth:el.offsetWidth,windowHeight:el.offsetHeight}).then(function(cv){
+            htmlToImage.toPng(el,{pixelRatio:2,backgroundColor:'#ffffff',
+                                  width:el.offsetWidth,height:el.offsetHeight})
+            .then(function(dataUrl){
+              return new Promise(function(res,rej){
+                var im=new Image();
+                im.onload=function(){
+                  var cv=document.createElement('canvas');
+                  cv.width=im.naturalWidth; cv.height=im.naturalHeight;
+                  var cx=cv.getContext('2d');
+                  cx.fillStyle='#ffffff'; cx.fillRect(0,0,cv.width,cv.height);
+                  cx.drawImage(im,0,0);
+                  res(cv);
+                };
+                im.onerror=function(){ rej(new Error('картинка листа не собралась')); };
+                im.src=dataUrl;
+              });
+            }).then(function(cv){
               var ratio=cv.height/cv.width;
               var sliceRatio=availH/availW;
               var slices=Math.max(1, Math.ceil(ratio/sliceRatio-0.02));
