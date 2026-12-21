@@ -2881,7 +2881,7 @@ li{margin:0 0 7px}
         var PW=land?1047:718, PH=land?718:1047;
         var cols=(size===1?1:2), rows=(size===4?2:1);
         var cellW=Math.floor(PW/cols), cellH=Math.floor(PH/rows);
-        var minK=(size===4?0.3:0.5), colsFirst=(cellW>=660);
+        var minK=(size===4?0.3:(size===2?0.42:0.5)), colsFirst=(cellW>=660);
         var both=!!(document.getElementById('bothvar')||{}).checked;
         var sel=[], full=[];
         for(var i=0;i<ids.length;i++){
