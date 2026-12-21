@@ -2614,16 +2614,22 @@ li{margin:0 0 7px}
           var col = useCols ? columnOf(p) : null;
           if(col){
             box.appendChild(col);                   /* строки занимают колонку целиком */
-            var ch=col.offsetHeight, rws=col.querySelectorAll('.crow');
-            if(ch>cellH){                            /* не влезает — сжимаем */
+            var rws=col.querySelectorAll('.crow');
+            var setGap=function(g){ for(var q=0;q<rws.length;q++){ rws[q].style.marginBottom=g+'px'; } };
+            if(rws.length){
+              /* подбираем просвет между строками так, чтобы колонка заполнила лист и не вылезла */
+              var gap=Math.min(18, Math.max(2, Math.floor((cellH-col.offsetHeight)/rws.length)+2));
+              setGap(gap);
+              var guard=0;
+              while(col.offsetHeight>cellH && gap>0 && guard++<30){ gap--; setGap(gap); }
+            }
+            var ch=col.offsetHeight;
+            if(ch>cellH){                            /* всё ещё не влезает — сжимаем */
               var kc=cellH/ch;
               col.style.width=Math.round(cellW/kc)+'px';
               col.style.transformOrigin='top left';
               col.style.transform='scale('+kc+')';
               col.style.webkitTransform='scale('+kc+')';
-            } else if(rws.length){                   /* влезает — раздвигаем строки на всю высоту */
-              var free=cellH-ch, gap=Math.min(16, Math.floor(free/rws.length));
-              if(gap>0){ for(var g=0;g<rws.length;g++){ rws[g].style.marginBottom=(2+gap)+'px'; } }
             }
           } else {
             orig.push({el:p, parent:p.parentNode, next:p.nextSibling});
