@@ -495,6 +495,25 @@ body.wm .psheet:after,body.wm .cpage:after,body.wm .pflow:after{content:"ШЕР�
 .cpage:last-child{page-break-after:auto;break-after:auto}
 body.previewing .cpage{box-shadow:0 4px 18px rgba(47,42,63,.18);outline:1px solid #d9d2c6;margin:0 0 18px}
 
+/* размер строк прописей на листе */
+.pcol.sz-m .crow>svg,.pcol.sz-m svg.wr{width:78%}
+.pcol.sz-s .crow>svg,.pcol.sz-s svg.wr{width:62%}
+.pcol.sz-m .bigrow svg,.pcol.sz-s .bigrow svg{max-width:70%}
+
+/* подготовка PDF */
+.pdfwait{position:fixed;inset:0;background:rgba(47,42,63,.55);display:none;
+ align-items:center;justify-content:center;z-index:120;padding:20px}
+.pdfwait.on{display:flex}
+.pdfwait div{background:#fff;border-radius:18px;padding:22px 26px;max-width:320px;text-align:center;
+ font-weight:700;color:#2f2a3f;box-shadow:0 16px 40px rgba(47,42,63,.3)}
+.pdfwait small{display:block;font-weight:600;color:#776f8c;margin-top:8px;font-size:13px}
+.szrow{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+.szrow label{flex:1 1 90px;border:2px solid var(--line);border-radius:12px;padding:8px 10px;
+ font-size:13.5px;font-weight:700;cursor:pointer;text-align:center;background:#fff}
+.szrow input{display:none}
+.szrow input:checked+span{color:var(--pink)}
+.szrow label:has(input:checked){border-color:var(--pink);background:var(--pinkbg)}
+
 /* водяной знак — по выбору */
 .wmline{display:flex;gap:9px;align-items:center;border:2px solid var(--line);border-radius:12px;
  padding:10px 12px;background:#fffdfa;font-size:14.5px;margin:0 0 16px;cursor:pointer}
@@ -676,10 +695,12 @@ li{margin:0 0 7px}
     <p class="small">По умолчанию лист печатается чистым.</p>
     <div class="wmbtns">
       <button class="minib" id="wmcancel">Отмена</button>
-      <button class="minib add" id="wmgo">🖨 Печать</button>
+      <button class="minib" id="wmprint">🖨 Печать</button>
+      <button class="minib add" id="wmpdf">📄 Скачать PDF</button>
     </div>
   </div>
 </div>
+<div class="pdfwait" id="pdfwait"><div id="pdfwaittx">Готовлю PDF…<small>Это занимает несколько секунд</small></div></div>
 <div class="scrim" id="scrim"></div>
 
 <aside class="sidebar" id="sidebar">
@@ -1544,6 +1565,13 @@ li{margin:0 0 7px}
     <label class="wide"><input type="radio" name="sz" value="c"> <b>Компактно — только строки</b><span>как в настоящих прописях: строки букв и цифр идут подряд и заполняют лист, 2–3 буквы на страницу. Картинки и пояснения не печатаются.</span></label>
   </div>
 
+  <h3>Размер строк для письма</h3>
+  <div class="szrow">
+    <label><input type="radio" name="rowsz" value="l" checked><span>Крупные<br>для 4–5 лет</span></label>
+    <label><input type="radio" name="rowsz" value="m"><span>Обычные<br>для 6 лет и школы</span></label>
+    <label><input type="radio" name="rowsz" value="s"><span>Мелкие<br>как в тетради</span></label>
+  </div>
+
   <label class="wmline"><input type="checkbox" id="wmall"> Поставить водяной знак с именем и телефоном</label>
 
   <h3>Какие листы печатать</h3>
@@ -1556,7 +1584,8 @@ li{margin:0 0 7px}
 
   <div class="prbtns">
     <button class="bigprint ghostb" id="dopreview">👁 Предпросмотр</button>
-    <button class="bigprint" id="doprint">🖨 Печать выбранного</button>
+    <button class="bigprint ghostb" id="doprint">🖨 Печать выбранного</button>
+    <button class="bigprint" id="dopdf">📄 Скачать PDF</button>
   </div>
   <p class="small">Если в окне печати листы выходят за край — поставьте в настройках браузера поля «минимальные» и масштаб 100%.</p>
 </section>
@@ -2666,8 +2695,13 @@ li{margin:0 0 7px}
 
       /* вписывает блок в ячейку: одна колонка, две колонки «книгой» или масштаб —
          выбирается тот вариант, в котором содержимое на бумаге получается крупнее */
+      function rowSize(){
+        var r=document.querySelector('input[name=rowsz]:checked');
+        var v=(r&&r.value)||(function(){try{return localStorage.getItem('logoped-rowsz')||'l';}catch(e){return 'l';}})();
+        return v==='m'?' sz-m':(v==='s'?' sz-s':'');
+      }
       function fitBlock(col, cellW, cellH, minK, colsFirst){
-        var baseCls = (cellW<660) ? 'pcol narrow' : 'pcol';   /* в половинке листа сетки тоже сжимаем */
+        var baseCls = ((cellW<660) ? 'pcol narrow' : 'pcol') + rowSize();
         col.className=baseCls;
         col.style.width=cellW+'px';
         col.style.columnCount=''; col.style.transform=''; col.style.webkitTransform='';
@@ -2687,7 +2721,7 @@ li{margin:0 0 7px}
           return {ok:true, k:1, used:'одна колонка'};
         }
 
-        col.className='pcol narrow';
+        col.className='pcol narrow'+rowSize();
         col.style.columnCount='2'; col.style.columnGap='16px';
         var h2=col.offsetHeight;
 
@@ -2766,7 +2800,7 @@ li{margin:0 0 7px}
               sheets.pop();
               var flow=document.createElement('div');
               flow.className='pflow';
-              col.className='pcol';
+              col.className='pcol'+rowSize();
               col.style.width=cellW+'px'; col.style.columnCount=''; col.style.columnGap='';
               col.style.transform=''; col.style.webkitTransform='';
               flow.appendChild(col);
@@ -2872,6 +2906,86 @@ li{margin:0 0 7px}
         setTimeout(finish, 400);
       };
 
+
+      /* ---------- сборка PDF: геометрия A4 задаётся нами, а не браузером ---------- */
+      var PDFLIBS=null;
+      function loadPdfLibs(){
+        if(PDFLIBS) return PDFLIBS;
+        function one(src){
+          return new Promise(function(res,rej){
+            var sc=document.createElement('script');
+            sc.src=src; sc.onload=res; sc.onerror=function(){rej(new Error('net'));};
+            document.head.appendChild(sc);
+          });
+        }
+        PDFLIBS=one('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js')
+          .then(function(){ return one('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'); })
+          .catch(function(e){ PDFLIBS=null; throw e; });
+        return PDFLIBS;
+      }
+      function waitBox(on,txt,sub){
+        var w=document.getElementById('pdfwait'), t=document.getElementById('pdfwaittx');
+        if(!w) return;
+        if(t&&txt) t.innerHTML=txt+'<small>'+(sub||'')+'</small>';
+        w.className=on?'pdfwait on':'pdfwait';
+      }
+      function pdfName(ids){
+        var base=(ids.length===1 ? (titles[ids[0]]||'Лист') : 'Методичка · '+ids.length+' листов');
+        return base.replace(/[^0-9A-Za-zА-Яа-яЁё ._-]/g,'').trim()+'.pdf';
+      }
+
+      window.__makePdf=function(ids,size){
+        loadPdfLibs().then(function(){
+          if(!startJob(ids,size)){ waitBox(false); return; }
+          var pages=[].slice.call(JOB.stage.querySelectorAll('.psheet,.pflow'));
+          if(!pages.length){ endJob(); waitBox(false); return; }
+          /* сцена должна быть отрисована, но вне экрана */
+          JOB.stage.style.cssText='display:block;position:absolute;left:-10000px;top:0;background:#fff';
+          var land=JOB.land;
+          var jsPDFc=(window.jspdf&&window.jspdf.jsPDF)||window.jsPDF;
+          var doc=new jsPDFc({orientation:land?'landscape':'portrait',unit:'mm',format:'a4',compress:true});
+          var PGW=land?297:210, PGH=land?210:297, M=8;
+          var availW=PGW-M*2, availH=PGH-M*2;
+          var i=0, first=true;
+          function step(){
+            if(i>=pages.length){
+              try{ doc.save(pdfName(ids)); }catch(e){ alert('Не получилось сохранить файл: '+e.message); }
+              endJob(); waitBox(false); return;
+            }
+            waitBox(true,'Готовлю PDF…','лист '+(i+1)+' из '+pages.length);
+            var el=pages[i];
+            html2canvas(el,{scale:2,backgroundColor:'#ffffff',logging:false,useCORS:true,
+                            windowWidth:el.offsetWidth,windowHeight:el.offsetHeight}).then(function(cv){
+              var ratio=cv.height/cv.width;
+              var sliceRatio=availH/availW;
+              var slices=Math.max(1, Math.ceil(ratio/sliceRatio-0.02));
+              var sliceH=Math.ceil(cv.height/slices);
+              for(var sI=0;sI<slices;sI++){
+                var part=cv;
+                if(slices>1){
+                  part=document.createElement('canvas');
+                  part.width=cv.width; part.height=Math.min(sliceH, cv.height-sI*sliceH);
+                  part.getContext('2d').drawImage(cv,0,-sI*sliceH);
+                }
+                var w=availW, h=w*part.height/part.width;
+                if(h>availH){ h=availH; w=h*part.width/part.height; }
+                if(!first) doc.addPage(); first=false;
+                doc.addImage(part.toDataURL('image/jpeg',0.92),'JPEG',M+(availW-w)/2,M,w,h);
+              }
+              i++; setTimeout(step,0);
+            })['catch'](function(e){
+              endJob(); waitBox(false);
+              alert('Не получилось собрать PDF: '+(e&&e.message||e)+'\nПопробуйте обычную печать.');
+            });
+          }
+          step();
+        })['catch'](function(){
+          waitBox(false);
+          alert('Не удалось загрузить модуль PDF — нужен интернет. Воспользуйтесь кнопкой «Печать».');
+        });
+        waitBox(true,'Готовлю PDF…','Это занимает несколько секунд');
+      };
+
       /* ---------- предпросмотр ---------- */
       function fitPreview(){
         if(!JOB || !JOB.root) return;
@@ -2935,12 +3049,15 @@ li{margin:0 0 7px}
         document.getElementById('wmcancel').addEventListener('click',function(){
           dlg.className='wmdlg'; pendingId=null;
         });
-        document.getElementById('wmgo').addEventListener('click',function(){
+        var goWith=function(pdf){
           dlg.className='wmdlg';
           setWm(chk.checked);
-          if(pendingId) window.__printPages([pendingId],1);
-          pendingId=null;
-        });
+          var id=pendingId; pendingId=null;
+          if(!id) return;
+          if(pdf) window.__makePdf([id],1); else window.__printPages([id],1);
+        };
+        document.getElementById('wmpdf').addEventListener('click',function(){ goWith(true); });
+        document.getElementById('wmprint').addEventListener('click',function(){ goWith(false); });
         dlg.addEventListener('click',function(e){ if(e.target===dlg){ dlg.className='wmdlg'; pendingId=null; } });
       }
 
@@ -2954,6 +3071,20 @@ li{margin:0 0 7px}
         setWm(!!(document.getElementById('wmall')||{}).checked);
         window.__preview(ids, sizeNow());
       });
+      document.getElementById('dopdf').addEventListener('click',function(){
+        var ids=checkedIds();
+        if(!ids.length){ alert('Отметьте хотя бы один лист'); return; }
+        setWm(!!(document.getElementById('wmall')||{}).checked);
+        window.__makePdf(ids, sizeNow());
+      });
+      (function(){
+        var rs=[].slice.call(document.querySelectorAll('input[name=rowsz]'));
+        var saved=null; try{ saved=localStorage.getItem('logoped-rowsz'); }catch(e){}
+        if(saved) for(var i=0;i<rs.length;i++) rs[i].checked=(rs[i].value===saved);
+        for(var j=0;j<rs.length;j++) rs[j].addEventListener('change',function(){
+          try{ localStorage.setItem('logoped-rowsz', this.value); }catch(e){}
+        });
+      })();
       document.getElementById('doprint').addEventListener('click',function(){
         var ids=[];
         for(var i=0;i<boxes.length;i++) if(boxes[i].checked) ids.push(boxes[i].value);
